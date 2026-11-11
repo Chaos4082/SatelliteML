@@ -1,0 +1,4 @@
+*
+!Dockerfile.lab
+!requirements-lab.txt
+!jupyter_server_config.py

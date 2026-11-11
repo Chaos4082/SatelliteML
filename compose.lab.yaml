@@ -1,0 +1,45 @@
+name: satelliteml-lab
+
+services:
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    image: satelliteml-lab:jupyter
+
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8888:8888"
+
+    volumes:
+      - ./:/lab/project:rw
+      - /srv/satelliteml/workspaces:/lab/workspaces:rw
+      - /srv/satelliteml/datsets:/lab/datasets:ro
+      - /srv/satelliteml/results:/lab/results:rw
+      - /srv/satelliteml/models:/lab/models:rw
+
+    secrets:
+      - jupyter_token
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=536870912
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    pids_limit: 512
+    shm_size: "1gb"
+
+    command: ["jupyter", "lab", "--no-browser"]
+
+secrets:
+  jupyter_token:
+    file: /srv/satelliteml/secrets/jupyter-token
