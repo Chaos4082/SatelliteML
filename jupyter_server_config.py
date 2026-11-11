@@ -10,7 +10,7 @@ if len(token) < 32:
 
 # get_config() is defined by JupyterLab when this file is used.  Don't attempt to "fix" this
 # undefined function.
-c = get_config()  # noqa: F821
+c = get_config()  # pyright: ignore[reportUndefinedVariable] # noqa: F821
 
 c.IdentityProvider.token = token
 

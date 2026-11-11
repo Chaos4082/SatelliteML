@@ -25,7 +25,7 @@ RUN python -m pip install \
 RUN groupadd --gid 1000 lab \
     && useradd \
 		--uid 1000 \
-		--git 1000 \
+		--gid 1000 \
 		--home-dir /home/lab \
 		--create-home \
 		--shell /bin/bash \

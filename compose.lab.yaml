@@ -17,7 +17,7 @@ services:
     volumes:
       - ./:/lab/project:rw
       - /srv/satelliteml/workspaces:/lab/workspaces:rw
-      - /srv/satelliteml/datsets:/lab/datasets:ro
+      - /srv/satelliteml/datasets:/lab/datasets:ro
       - /srv/satelliteml/results:/lab/results:rw
       - /srv/satelliteml/models:/lab/models:rw
 
