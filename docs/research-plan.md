@@ -1,0 +1,222 @@
+# SatelliteML — Proposed Research Plan
+
+**Status:** Draft for team review and approval  
+**Date:** November 10, 2026  
+**Project:** Evaluating the Impact of Space Weather and Unsupervised Clustering on Satellite Mean
+Motion Prediction Using XGBoost
+
+## 1. Research objective
+
+Our central research question is:
+
+**Do space-weather observations improve the prediction of future satellite mean motion, and can
+unsupervised clustering of environmental conditions provide additional predictive value beyond the
+raw weather measurements?**
+
+We will investigate this using historical orbital elements, space-weather observations, unsupervised
+clustering, and supervised regression.
+
+The goal is to evaluate these relationships empirically, not to assume that adding weather or
+cluster features must improve prediction performance.
+
+Our professor has approved using a single modality for clustering if necessary and offered to review
+preliminary results. We therefore propose clustering **space-weather observations independently**,
+rather than requiring orbital and environmental measurements to be clustered together.
+
+This plan follows the direction established in our current manuscript draft, with additional
+implementation and validation considerations.
+
+## 2. Available datasets
+
+We have two independently deployed MariaDB databases on the Framework Desktop.
+
+### Dataset A: Legacy fused archive
+
+Approximately 400 GB of logical database content, including about 116 million fused satellite
+observations collected between April and September 2026.
+
+**Advantages:** Large dataset, extended collection period, orbital and environmental fields already
+combined.
+
+**Limitations:** The original fusion code contained an orbital-source selection bug, sometimes
+choosing stale CelesTrak elements over fresher Space-Track elements. The archive also includes
+substantial repetition of the same orbital solutions and collection gaps.
+
+**Proposed use:** Exploratory analysis, comparison experiments, and carefully filtered baseline
+data. We will not assume that all fused observations are valid or independent.
+
+### Dataset B: Refactored historical collector
+
+A separate, newer MariaDB database populated by the refactored WrightStateSatResearch pipeline.
+
+Repository: <https://github.com/adrienabbey/WrightStateSatResearch>
+
+The implementation supports versioned Space-Track orbital elements, SATCAT history, NOAA SWPC
+observations, and selected historical imports, including GP history, TLE archives, and NASA OMNI2
+weather records.
+
+**Advantages:** Improved provenance, timestamp tracking, historical preservation, deduplication, and
+operational safeguards.
+
+**Limitations:** Recent live collection has a shorter observation window. Historical backfills and
+their actual coverage must be verified.
+
+**Proposed use:** Primary source for reproducible orbital/weather datasets and forecasting
+experiments, subject to validation.
+
+We will preserve the provenance of both datasets rather than treating them as interchangeable.
+
+## 3. Main experimental methodology
+
+### 3.1 Orbital forecasting
+
+Our primary prediction target will be the mean motion reported in a later, distinct GP orbital
+solution for the same satellite.
+
+We will construct input/target pairs using a specified forecast horizon and matching tolerance. Both
+will be selected after analyzing the actual distribution of GP update intervals.
+
+The input features may include:
+
+- Current and preceding mean motion.
+- Eccentricity, inclination, and B*.
+- Historical changes and timing between available GP solutions.
+- Time-aligned environmental measurements.
+- Optional cluster assignments or membership values.
+
+We will also investigate predicting **change in mean motion** as a secondary formulation, since
+absolute mean motion may be dominated by the last known value.
+
+The prediction target is a **future published orbital estimate**, not independently verified
+physical orbital truth.
+
+### 3.2 Environmental clustering
+
+We will apply K-Means and Fuzzy C-Means to standardized, time-indexed space-weather observations.
+
+K-Means will produce hard environmental-regime assignments. Fuzzy C-Means will produce membership
+values describing how strongly each observation belongs to different regimes.
+
+Clustering will use unique environmental observations, not millions of copies of the same weather
+measurement repeated across satellites.
+
+BIRCH will be evaluated as an additional environmental clustering approach for the course
+requirements.
+
+Cluster counts and preprocessing choices will be determined using training and validation data only.
+
+### 3.3 XGBoost ablation study
+
+We propose retaining the six configurations from the manuscript:
+
+| Model | Orbital features | Raw weather | Cluster features |
+| --- | --- | --- | --- |
+| M0 | Yes | No | None |
+| M1 | Yes | Yes | None |
+| M2 | Yes | No | K-Means |
+| M3 | Yes | No | Fuzzy C-Means |
+| M4 | Yes | Yes | K-Means |
+| M5 | Yes | Yes | Fuzzy C-Means |
+
+A persistence baseline will predict that future mean motion remains equal to the last available mean
+motion.
+
+All six models will use the same eligible forecast samples, target definition, and chronological
+evaluation partitions.
+
+The most important comparisons are M0 versus M1, to assess the value of raw weather, and M1 versus
+M4/M5, to assess whether cluster features contribute beyond raw weather.
+
+### 3.4 Denoising autoencoder
+
+We propose using a denoising autoencoder as a supplementary experiment to study reconstruction of
+environmental patterns or unusual observations.
+
+Reconstruction error may identify unusual patterns, but we will not automatically interpret high
+error as evidence of a genuine satellite anomaly.
+
+The autoencoder's exact experimental question will be finalized after examining data coverage and
+discussing scope with the team.
+
+## 4. Evaluation and scientific validity
+
+The following principles will apply to the experiments:
+
+- **Chronological separation:** Training, validation, and testing will respect observation time.
+  Forecast targets must not leak into earlier partitions.
+- **Availability-aware inputs:** Predictors must not contain information published or observed after
+  the forecast origin.
+- **Distinct orbital solutions:** Repeated fused snapshots of the same GP solution will not be
+  treated as independent forecasting samples.
+- **Training-only preprocessing:** Imputation, scaling, clustering, and hyperparameter selection
+  must not use the final test period.
+- **Comparable experiments:** All XGBoost configurations will use equivalent samples and evaluation
+  rules.
+- **Documented provenance:** We will record source datasets, selected timestamps, missingness,
+  preprocessing, and known limitations.
+
+Primary forecasting metrics will be MAE and RMSE, with improvements measured against persistence and
+orbital-only baselines.
+
+We will also examine performance across environmental regimes, orbital subgroups, and individual
+satellites where feasible.
+
+## 5. Proposed research workflow
+
+**Stage 1 — Dataset feasibility and exploratory analysis**
+
+Audit both databases, measure historical coverage, identify usable orbital sequences, assess weather
+coverage, and establish an initial forecast horizon.
+
+**Stage 2 — Environmental clustering pilot**
+
+Prepare environmental observations and run initial K-Means, Fuzzy C-Means, and BIRCH experiments.
+Produce preliminary figures for instructor feedback.
+
+**Stage 3 — Forecasting baseline**
+
+Build valid GP input/target pairs and evaluate persistence and orbital-only XGBoost.
+
+**Stage 4 — Full model comparisons**
+
+Add raw weather, K-Means, and Fuzzy C-Means features; evaluate M0–M5 using consistent splits.
+
+**Stage 5 — Supplementary experiments and final evaluation**
+
+Complete the autoencoder investigation, evaluate the most recent available data, and finalize
+reproducible tables and figures.
+
+These stages can overlap. We will not wait for the newer collector to accumulate a particular
+database size before starting analysis.
+
+## 6. Expected deliverables
+
+We intend to produce:
+
+- A documented, reproducible data-extraction and feature-engineering pipeline.
+- Versioned datasets for environmental clustering and orbital forecasting.
+- Results for K-Means, Fuzzy C-Means, BIRCH, and XGBoost.
+- A supplementary denoising-autoencoder experiment.
+- A controlled comparison of persistence and six XGBoost configurations.
+- Figures and tables suitable for the final manuscript.
+- A discussion of limitations, particularly source quality, temporal alignment, and historical
+  versus live observations.
+
+The final report will distinguish actual findings from hypotheses and avoid making causal claims
+unsupported by the experiments.
+
+## 7. Decisions for team approval
+
+Before substantial analysis work, we should agree on:
+
+- [ ] The primary research question and mean-motion prediction target.
+- [ ] Weather-only clustering as the main unsupervised approach.
+- [ ] The six-model XGBoost comparison and persistence baseline.
+- [ ] BIRCH and denoising autoencoders as supplementary experiments.
+- [ ] The newer historical database as the preferred authoritative source, with the legacy archive
+  used selectively.
+- [ ] The division of implementation responsibilities and review process.
+
+**Proposed next step:** Approve or revise this plan together, establish the shared ML
+infrastructure, and produce an initial coverage report and preliminary clustering results to share
+with our professor.

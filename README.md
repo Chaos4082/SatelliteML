@@ -53,6 +53,15 @@ Planned infrastructure:
 Initial development will use read-only access to the existing database and smaller local datasets. A
 full database migration will be considered if necessary.
 
+## Project Planning
+
+- [Research Plan](docs/research-plan.md) — Research objectives, experimental methodology, and
+  proposed project scope.
+- [Implementation Plan](docs/implementation-plan.md) — Infrastructure, dataset interfaces,
+  development responsibilities, and milestones.
+
+Both documents are working plans subject to team review and revision.
+
 ## Status
 
 **Planning and dataset evaluation.**
