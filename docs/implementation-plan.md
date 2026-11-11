@@ -1,24 +1,28 @@
 # SatelliteML — Infrastructure and Implementation Plan
 
-**Status:** Proposed implementation plan  
-**Date:** November 10, 2026  
-**Related document:** SatelliteML — Proposed Research Plan
+**Status:** Working implementation plan  
+**Last updated:** November 11, 2026  
+**Related document:** [Research Plan](research-plan.md)
 
-## 1. Implementation objective
+## 1. Implementation Objective
 
 Establish a shared, reproducible Python machine-learning environment that can:
 
 1. Read from both existing satellite research databases without modifying their contents.
 2. Extract and validate orbital and space-weather data.
 3. Produce versioned, ML-ready Parquet datasets.
-4. Support independent development of clustering and forecasting experiments.
-5. Reproduce analyses across machines without committing large datasets or database credentials to
+4. Support independent development of K-Means, Fuzzy C-Means, and forecasting experiments.
+5. Store clustering assignments and membership coefficients as reproducible derived features.
+6. Reproduce analyses across machines without committing large datasets or database credentials to
    Git.
 
-The immediate priority is to provide a functional data interface and a small validated dataset so
-both team members can begin implementing algorithms.
+The immediate priority is to provide functional data interfaces and small validated datasets so both
+team members can begin implementing algorithms independently.
 
-## 2. Existing infrastructure
+The primary experiments are K-Means, Fuzzy C-Means, and XGBoost. A denoising autoencoder remains a
+supplementary experiment. BIRCH has been removed from the agreed scope.
+
+## 2. Existing Infrastructure
 
 The Framework Desktop currently hosts two separate Docker Compose stacks.
 
@@ -35,9 +39,9 @@ The new collector has independent ingestion services and should continue operati
 **Both databases remain authoritative for their own records. Neither should be migrated, merged, or
 modified merely to support ML development.**
 
-## 3. Recommended database connectivity
+## 3. Recommended Database Connectivity
 
-### Design decision
+### Design Decision
 
 Add an **analysis service** to the SatelliteML Docker Compose configuration.
 
@@ -48,7 +52,7 @@ The analysis service should join:
 - The existing SatelliteML database network.
 - The existing WrightStateSatResearch internal Docker network.
 
-Use Docker's existing internal networking, rather than exposing the newer MariaDB service to the LAN
+Use Docker's existing internal networking rather than exposing the newer MariaDB service to the LAN
 or Internet.
 
 Configure two independently named database connections:
@@ -58,14 +62,14 @@ Configure two independently named database connections:
 | `legacy` | `satellite_ai` | Read-only |
 | `historical` | `satellite_ai_v2` | Read-only |
 
-Use unique container names or explicitly configured DNS aliases for the endpoints. Both Compose
-stacks have a service called `db`, so relying on that hostname while connected to both networks
-could resolve ambiguously.
+Use unique network aliases or explicit hostnames for the endpoints. Both Compose stacks have a
+service called `db`, so relying on that hostname while connected to both networks could resolve
+ambiguously.
 
 **Important:** Actual Docker network names, aliases, and container connectivity must be inspected
 before writing the final Compose configuration. Do not assume naming conventions are stable.
 
-### Credentials and permissions
+### Credentials and Permissions
 
 Create dedicated read-only MariaDB accounts in both instances, limited to the respective research
 database.
@@ -77,10 +81,10 @@ Do not reuse ingestion credentials or database root accounts for analysis.
 Store connection settings and passwords in an untracked local environment file. Provide an
 `.env.example` containing placeholders only.
 
-The existing old and new database containers should remain untouched except for explicitly approved
-read-only account configuration or a necessary, reviewed networking adjustment.
+The existing database containers should remain untouched except for explicitly approved read-only
+account configuration or a necessary, reviewed networking adjustment.
 
-### Development workflow
+### Development Workflow
 
 Prefer one-off commands through the analysis service:
 
@@ -88,14 +92,27 @@ Prefer one-off commands through the analysis service:
 - Schema validation.
 - Data-quality reports.
 - Tests.
-- ML experiments.
+- Clustering experiments.
+- Forecasting experiments.
 - Reproducible result generation.
 
 Avoid permanently running a model-training service unless there is an actual need.
 
 An interactive environment can be added later if desired.
 
-## 4. Proposed project structure
+### Partner Access
+
+The primary collaboration interface will be **versioned Parquet datasets**, not direct database
+credentials.
+
+Both team members may also work through separately authorized development sessions on the Framework
+Desktop.
+
+Small representative datasets should be easy to copy to another machine for local experimentation.
+Large datasets should remain outside Git and be transferred or accessed through an explicitly agreed
+mechanism.
+
+## 4. Proposed Project Structure
 
 Keep the ingestion platform in its existing repository and place all analysis-specific code in
 SatelliteML.
@@ -124,10 +141,13 @@ SatelliteML/
 │       │   ├── validation.py
 │       │   └── export.py
 │       ├── clustering/
+│       │   └── features.py
 │       ├── forecasting/
 │       └── evaluation/
 ├── experiments/
 │   ├── weather_clustering/
+│   │   ├── kmeans/
+│   │   └── fuzzy_cmeans/
 │   ├── mean_motion_forecasting/
 │   └── autoencoder/
 ├── tests/
@@ -135,11 +155,16 @@ SatelliteML/
 │   ├── unit/
 │   └── integration/
 └── docs/
-    ├── data_sources.md
-    ├── dataset_contracts.md
+    ├── research-plan.md
+    ├── implementation-plan.md
+    ├── data-sources.md
+    ├── dataset-contracts.md
     ├── methodology.md
     └── development.md
 ```
+
+The structure is a proposed starting point. New packages and directories should be created as
+functionality is implemented, not merely to populate the tree.
 
 Large datasets, model checkpoints, and intermediate outputs will not be committed to Git.
 
@@ -147,19 +172,21 @@ Proposed host storage:
 
 ```text
 /srv/satelliteml/
-├── mariadb/            # Existing legacy database: preserve
+├── mariadb/                 # Existing legacy database: preserve
 ├── datasets/
 │   ├── environmental/
 │   ├── orbital/
+│   ├── clustering/
 │   ├── forecasting/
 │   └── legacy/
 ├── results/
-└── models/
+├── models/
+└── logs/
 ```
 
 The precise storage layout can be adjusted to match existing directories.
 
-## 5. Python dependencies
+## 5. Python Dependencies
 
 Start with a CPU-compatible Python environment containing:
 
@@ -168,8 +195,8 @@ Start with a CPU-compatible Python environment containing:
 | NumPy, pandas | Numerical processing and analysis |
 | DuckDB, PyArrow | Parquet export, efficient querying, columnar data |
 | MariaDB connector or SQLAlchemy Core | Read-only database access |
-| scikit-learn | K-Means, BIRCH, preprocessing, evaluation |
-| scikit-fuzzy | Fuzzy C-Means |
+| scikit-learn | K-Means, preprocessing, evaluation, XGBoost-compatible transformations |
+| scikit-fuzzy | Fuzzy C-Means and out-of-sample membership calculation |
 | XGBoost | Supervised forecasting experiments |
 | Matplotlib | Figures and result visualization |
 | pytest | Automated tests |
@@ -177,30 +204,32 @@ Start with a CPU-compatible Python environment containing:
 
 Use a standard `pyproject.toml` and reproducible dependency versions.
 
-GPU support is not required for the initial clustering or XGBoost experiments. Avoid introducing
+GPU support is not required for initial clustering or XGBoost experiments. Avoid introducing
 ROCm/CUDA-specific dependencies until a demonstrated workload warrants them.
 
-## 6. Dataset contracts
+## 6. Dataset Contracts
 
-This is the most important interface between our respective workstreams.
+This is the most important interface between the respective development workstreams.
 
 We should produce **several purpose-specific datasets**, rather than one giant all-purpose fused
 table.
 
-### 6.1 Environmental observations
+### 6.1 Environmental Observations
 
 Suggested output:
 
 `environmental/environment_hourly.parquet`
 
-**Grain:** One observation per environmental timestamp and source-defined aggregation interval.
+**Grain:** One standardized environmental feature vector per defined UTC observation or aggregation
+interval.
 
 Representative fields:
 
 | Field | Description |
 | --- | --- |
-| `time_utc` | Canonical observation timestamp |
-| `source` | NOAA SWPC, NASA OMNI2, or other verified source |
+| `weather_row_id` | Stable identifier for the constructed environmental feature row |
+| `time_utc` | Canonical observation or aggregation timestamp |
+| `source` | Source or documented source combination |
 | `available_at_utc` | Earliest supported availability timestamp, if known |
 | `kp`, `ap` | Geomagnetic indicators |
 | `solar_wind_speed_kms` | Solar-wind speed |
@@ -210,17 +239,28 @@ Representative fields:
 | `missing_feature_count` | Number of missing requested features |
 | `quality_flags` | Source and alignment qualifications |
 
-Weather fields must retain correct units and missing-value semantics.
+The exact fields and aggregation cadence must be established from observed source coverage.
+
+Weather variables must retain correct units and missing-value semantics.
 
 Not every source supports every field. In particular, historical OMNI2 and recent SWPC data must not
 be assumed to have identical schemas.
 
-**Used by:** K-Means, Fuzzy C-Means, BIRCH, environmental exploratory analysis, and weather-derived
-feature construction.
+If observations from multiple feeds are combined into one row, the construction rules, temporal
+alignment, aggregation windows, and source provenance must be documented.
+
+The `weather_row_id` must uniquely and reproducibly identify the resulting environmental observation
+within its dataset definition.
+
+**Used by:** K-Means, Fuzzy C-Means, environmental exploratory analysis, and weather-derived feature
+construction.
 
 Do not replicate each weather observation for every satellite when fitting clustering models.
 
-### 6.2 Orbital solution history
+This dataset should be implemented early so clustering development can proceed without waiting for
+the complete orbital forecasting pipeline.
+
+### 6.2 Orbital Solution History
 
 Suggested output:
 
@@ -251,7 +291,75 @@ without a research purpose.
 
 Repeated downloads of an unchanged solution must not become separate samples.
 
-### 6.3 Mean-motion forecasting samples
+### 6.3 Environmental Clustering Outputs
+
+Suggested output:
+
+`clustering/weather_clusters.parquet`
+
+**Grain:** One set of cluster-derived features per environmental row for a documented experiment and
+fitted-model version.
+
+The output must preserve a reliable association with its originating environmental observation.
+
+Representative fields:
+
+| Field | Description |
+| --- | --- |
+| `weather_row_id` | Identifies the originating environmental feature row |
+| `time_utc` | Observation timestamp |
+| `environment_dataset_version` | Version of the environmental dataset |
+| `clustering_run_id` | Identifies the clustering experiment |
+| `kmeans_model_id` | Fitted K-Means model version |
+| `fcm_model_id` | Fitted FCM model version |
+| `kmeans_cluster` | Hard cluster assignment |
+| `fcm_membership_0` | Membership coefficient for cluster 0 |
+| `fcm_membership_1` | Membership coefficient for cluster 1 |
+| `fcm_membership_2` | Membership coefficient for cluster 2 |
+| `split` | Training, validation, or test partition |
+
+The three FCM membership columns above illustrate a three-cluster configuration. The actual number
+of columns must match the selected number of clusters.
+
+The schema and manifest must record the number of clusters and their feature-column names.
+
+**K-Means output:**
+
+- Exactly one valid cluster assignment for each eligible environmental row.
+- Cluster IDs represented as categorical identifiers, not ordered numerical measurements.
+- One-hot encoding or an explicitly supported categorical representation for XGBoost.
+
+**FCM output:**
+
+- One membership coefficient per fitted cluster.
+- Finite values between 0 and 1.
+- Membership coefficients summing to approximately 1 for each eligible observation.
+- Missing or invalid predictions explicitly reported rather than silently repaired.
+
+**Model fitting and prediction:**
+
+- Fit preprocessing and clustering models on training-period weather records only.
+- Use those saved transformations and fitted models to generate outputs for validation and test
+  periods.
+- Do not refit clusters on the complete dataset before creating forecasting features.
+- Preserve fitted preprocessing parameters, cluster centers, hyperparameters, random seeds, and
+  feature order.
+- Record which model generated each output.
+- Treat cluster numbering as arbitrary across separately fitted models. Do not assume that cluster 0
+  from one experiment identifies the same environmental regime as cluster 0 from another.
+
+Model artifacts should be stored separately from the observation-level output data.
+
+The clustering results are **derived explanatory features, not supervised target labels or
+authoritative source annotations**.
+
+They must not be written into the `labels_json` field of the legacy fused database or inserted into
+the new collector's original source records.
+
+**Used by:** XGBoost configurations M2–M5, environmental-regime diagnostics, and reproducible
+clustering comparisons.
+
+### 6.4 Mean-Motion Forecasting Samples
 
 Suggested output:
 
@@ -270,6 +378,7 @@ Required conceptual fields:
 - Selected forecast horizon and actual horizon.
 - Input orbital features.
 - Time-aligned environmental features.
+- Environmental feature-row identifier.
 - Target mean motion.
 - Target change in mean motion.
 - Sample quality and provenance fields.
@@ -283,10 +392,40 @@ unavailable at the forecast origin must be excluded or clearly identified as ret
 
 **Used by:** Persistence baseline and all XGBoost configurations.
 
-Cluster assignments and membership values should be generated from the fitted training-period
-clustering models, then added through a reproducible feature-transformation step.
+### 6.5 Cluster-Enhanced Forecasting Features
 
-### 6.4 Legacy fused samples
+The forecasting pipeline will join clustering outputs to the appropriate environmental observations
+referenced by the forecast samples.
+
+This join must respect:
+
+- The environmental dataset version.
+- The fitted clustering-model identity.
+- The feature-row identity and time-alignment policy.
+- The chronological split configuration.
+
+Do not join unrelated cluster runs solely because their numerical cluster IDs happen to match.
+
+The resulting features will be selected according to the six-model experiment configuration:
+
+| Model | Added environmental predictors |
+| --- | --- |
+| M0 | None |
+| M1 | Raw weather |
+| M2 | K-Means categorical features |
+| M3 | FCM membership coefficients |
+| M4 | Raw weather and K-Means features |
+| M5 | Raw weather and FCM coefficients |
+
+All models must be evaluated using equivalent eligible forecast samples.
+
+Do not drop different sets of samples for different model configurations without explicitly
+documenting the resulting loss of comparability.
+
+The clustering feature matrix should be generated deterministically from fitted model artifacts and
+dataset manifests. It need not be stored redundantly in the original MariaDB tables.
+
+### 6.6 Legacy Fused Samples
 
 Suggested output:
 
@@ -308,7 +447,7 @@ the old fusion bug.
 We should not attempt to export the entire 400 GB archive before proving that a bounded sample is
 useful.
 
-## 7. Standard dataset representation
+## 7. Standard Dataset Representation
 
 Use Apache Parquet for large intermediate and final ML datasets.
 
@@ -324,6 +463,7 @@ Data conventions:
 - Stable identifiers for orbital records and prediction samples.
 - Consistent column names across experiments.
 - Separate source provenance and quality information.
+- Versioned identities for derived clustering features and model artifacts.
 
 Small figures, aggregate results, and summary tables can be exported to CSV or JSON when convenient.
 
@@ -339,10 +479,20 @@ Every published dataset version should include a manifest recording:
 - Row counts, missingness, and validation results.
 - Hashes or other appropriate integrity information.
 
+For clustering outputs, the manifest must additionally identify:
+
+- Input environmental dataset version.
+- Training/validation/test split definition.
+- Feature selection and feature ordering.
+- Fitted preprocessing artifacts.
+- Algorithm, cluster count, hyperparameters, and random seed.
+- Fitted clustering-model version.
+- Output column definitions and validation results.
+
 Rebuilding the same dataset version should produce equivalent observations under the documented
 rules.
 
-## 8. Data-quality and leakage controls
+## 8. Data-Quality and Leakage Controls
 
 Before using a dataset for model training, verify:
 
@@ -353,17 +503,22 @@ Before using a dataset for model training, verify:
 5. Weather observations are clustered independently of satellite replication.
 6. Missingness, data gaps, stale orbital elements, and invalid numerical values are reported.
 7. Chronological train/validation/test partitions do not share leaked targets.
-8. Feature preprocessing is fitted only on training data.
-9. Cluster labels and memberships are generated using training-fitted cluster models.
-10. Dataset manifests identify the exact source and preparation procedure.
+8. Environmental feature preparation and clustering models are fitted only on training data.
+9. Validation/test cluster features use saved training-fitted models, not independently refitted
+   clusters.
+10. K-Means cluster identifiers are treated categorically by downstream models.
+11. FCM memberships have the expected dimensionality, numerical range, and sum-to-one behavior.
+12. Each cluster-feature row can be traced back to its environmental dataset and model version.
+13. Cluster-derived features do not alter the authoritative databases.
+14. Dataset manifests identify the exact source and preparation procedure.
 
 For historical imports, distinguish published GP creation times from locally observed first-seen
 times. Do not silently treat archived weather products as if their final values had necessarily been
 available operationally at that instant.
 
-## 9. Parallel development responsibilities
+## 9. Parallel Development Responsibilities
 
-### Initial shared infrastructure
+### Initial Shared Infrastructure
 
 **Suggested owner: Adrien**
 
@@ -371,12 +526,14 @@ available operationally at that instant.
 - Dedicated read-only database connections.
 - Shared project configuration and dependencies.
 - Common Parquet export and dataset manifests.
+- Initial environmental and orbital dataset schemas.
 - Foundational unit and integration tests.
 - Documentation for running extraction and analysis.
 
-The other team member should review the proposed dataset contracts before they are finalized.
+The project partner should review the environmental and clustering-output contracts before they are
+finalized.
 
-### Workstream A: Orbital forecasting
+### Workstream A: Orbital Forecasting
 
 **Suggested primary owner: Adrien**
 
@@ -385,36 +542,42 @@ The other team member should review the proposed dataset contracts before they a
 - Analyze practical forecast horizons.
 - Implement persistence and orbital-only XGBoost.
 - Document target timing and leakage rules.
+- Integrate raw weather and clustering-derived features into XGBoost.
 
-### Workstream B: Environmental clustering
+### Workstream B: Environmental Clustering
 
 **Suggested primary owner: Project partner**
 
-- Review available SWPC and OMNI2 weather fields.
+- Review the environmental dataset contract.
+- Identify the core weather features needed for the paper.
 - Perform initial environmental exploration.
 - Implement K-Means and Fuzzy C-Means.
 - Select and justify cluster counts.
-- Evaluate BIRCH and compare cluster representations.
-- Produce preliminary figures and regime descriptions.
+- Evaluate clustering quality and environmental-regime characteristics.
+- Generate hard cluster assignments and FCM membership coefficients.
+- Export reproducible clustering features using the agreed data contract.
+- Document preprocessing, fitted models, and clustering results.
 
-### Joint integration and evaluation
+### Joint Integration and Evaluation
 
 **Both team members**
 
 - Agree on final dataset filters and temporal splits.
+- Agree on the clustering-output format and versioning.
 - Integrate weather and cluster features into XGBoost.
-- Run and review the six main configurations.
-- Define and evaluate the autoencoder experiment.
+- Run and review the six main model configurations.
+- Define and evaluate the denoising-autoencoder experiment.
 - Cross-check results, figures, and manuscript claims.
 - Share preliminary findings with the professor.
 
-Assignments are proposals and can be redistributed based on availability, interest, or workload.
+Assignments can be redistributed based on availability, interest, or workload.
 
-## 10. Implementation sequence
+## 10. Implementation Sequence
 
-### Phase 0 — Confirm infrastructure and freeze interfaces
+### Phase 0 — Confirm Infrastructure and Freeze Initial Interfaces
 
-**Goal:** Make the two databases queryable from one development environment.
+**Goal:** Make both databases queryable from one development environment and establish a stable
+environmental interface.
 
 Tasks:
 
@@ -425,11 +588,12 @@ Tasks:
 - Add the analysis service and configuration templates.
 - Verify both database connections.
 - Add a smoke test that queries each database without writing.
+- Agree on the initial environmental dataset fields, cadence, and identifiers.
 
 **Acceptance:** One command launches an analysis environment and successfully reads a small sample
-from each database.
+from each database. Both team members have reviewed the initial environmental data contract.
 
-### Phase 1 — Minimal shared dataset pipeline
+### Phase 1 — Minimal Shared Dataset Pipeline
 
 **Goal:** Enable both team members to start analysis.
 
@@ -440,23 +604,36 @@ Tasks:
 - Establish Parquet schemas and dataset manifests.
 - Produce small representative datasets.
 - Validate types, units, timestamps, and duplicates.
-- Commit code and configuration templates, not datasets.
+- Publish the initial environmental sample and its schema for clustering work.
+- Commit code and configuration templates, not large datasets.
 
-**Acceptance:** Both team members can reproduce the same representative Parquet exports and begin
-independent experiments.
+**Acceptance:** Both team members can reproduce the same representative Parquet exports. The project
+partner can start K-Means and FCM experiments without requiring the orbital forecasting pipeline to
+be complete.
 
-### Phase 2 — Preliminary experiments in parallel
+### Phase 2 — Preliminary Experiments in Parallel
 
 **Goal:** Produce meaningful early results.
 
-Workstream A: GP solution pairing, persistence baseline, and orbital-only XGBoost.
+**Workstream A:**
 
-Workstream B: Weather exploration, K-Means, Fuzzy C-Means, and BIRCH.
+- GP solution pairing.
+- Persistence baseline.
+- Orbital-only XGBoost.
+- Forecast horizon and target feasibility analysis.
 
-**Acceptance:** Reproducible baseline metrics and at least one validated clustering comparison are
-available for instructor feedback.
+**Workstream B:**
 
-### Phase 3 — Integrated research experiments
+- Weather exploration.
+- K-Means implementation.
+- Fuzzy C-Means implementation.
+- Cluster-count evaluation and regime interpretation.
+- Initial clustering-feature export.
+
+**Acceptance:** Reproducible baseline metrics and clustering results are available. At least one
+versioned K-Means or FCM feature export can be joined back to its originating environmental dataset.
+
+### Phase 3 — Integrated Research Experiments
 
 **Goal:** Answer the primary research question.
 
@@ -464,15 +641,17 @@ Tasks:
 
 - Fix the forecasting horizon and sample eligibility rules.
 - Finalize chronological dataset partitions.
-- Train clustering models using training-period weather only.
-- Add cluster features to forecasting samples.
+- Fit clustering and preprocessing models using training-period weather only.
+- Apply fitted models to validation and test weather observations.
+- Add cluster assignments and FCM membership features to forecasting samples.
 - Evaluate M0–M5 and persistence.
 - Measure performance by environmental regime and relevant satellite categories.
+- Record model versions, preprocessing artifacts, and dataset manifests.
 
-**Acceptance:** Comparable forecasting metrics and diagnostic figures are generated for all core
-model configurations.
+**Acceptance:** Comparable forecasting metrics and diagnostic figures are generated for all six
+model configurations without temporal leakage or modification of the source databases.
 
-### Phase 4 — Supplementary analysis and report preparation
+### Phase 4 — Supplementary Analysis and Report Preparation
 
 **Goal:** Complete the wider course scope and produce final evidence.
 
@@ -480,92 +659,136 @@ Tasks:
 
 - Define and evaluate the denoising autoencoder.
 - Compare results on older and newer data where feasible.
-- Document sensitivity to weather coverage, forecast horizon, and source-quality filters.
+- Document sensitivity to weather coverage, forecast horizon, cluster count, and source-quality
+  filters.
 - Freeze dataset versions and experiment configurations.
 - Produce final manuscript figures and tables.
 
 **Acceptance:** Reproducible results, limitations, and source documentation support the final
 report.
 
-## 11. Testing strategy
+## 11. Testing Strategy
 
-### Unit tests
+### Unit Tests
 
-Use synthetic records to verify timestamp selection, GP deduplication, forecast-pair construction,
-missing values, split eligibility, and dataset schema validation.
+Use synthetic records to verify:
 
-### Database integration tests
+- Timestamp selection.
+- GP deduplication.
+- Forecast-pair construction.
+- Missing values.
+- Split eligibility.
+- Dataset schema validation.
+- Stable environmental identifiers.
+- K-Means categorical feature encoding.
+- FCM membership range and sum-to-one behavior.
+- Consistent feature dimensions across training, validation, and testing.
+- Rejection of incompatible clustering model and dataset versions.
+
+### Database Integration Tests
 
 Use small fixtures or disposable database instances to verify SQL behavior and read-only query code.
 
 Never run destructive fixtures against the live research databases.
 
-### Operational smoke tests
+### Clustering Integration Tests
+
+Use synthetic or small representative weather datasets to verify that:
+
+- Fitted transformations use training records only.
+- Clustering models can transform or predict features for held-out observations.
+- Saved and reloaded models produce consistent results.
+- Exported feature rows preserve their originating environmental identifiers.
+- Changing the cluster count produces an explicitly different output schema or model version.
+- The same environmental observation is not unintentionally duplicated across satellites.
+
+### Operational Smoke Tests
 
 Test connectivity to each MariaDB instance, schema discovery, bounded extraction, and Parquet
 output.
 
-### Scientific validation tests
+### Scientific Validation Tests
 
 Check for target leakage, future weather joins, duplicated orbital solutions, unintended changes in
-sample populations, and inconsistent model splits.
+sample populations, inconsistent model splits, and clustering information leaking across
+chronological partitions.
 
 These tests should be run before reporting performance metrics.
 
-## 12. Collaboration and Git workflow
+## 12. Collaboration and Git Workflow
 
 Keep infrastructure and analysis in small, reviewable changes.
 
 Use separate Git branches for substantial independent work when practical, with explicit agreement
 about shared dataset interfaces.
 
+The environmental dataset schema should be reviewed before the project partner builds extensive
+clustering logic against it.
+
+The clustering-output contract should be reviewed before the forecasting workstream depends on it.
+
 Suggested early commits:
 
 - `build: add isolated ML analysis environment`
 - `feat: add read-only research database connectors`
 - `feat: export versioned orbital and weather datasets`
-- `test: validate temporal joins and forecast sample construction`
-- `feat: implement preliminary environmental clustering`
+- `feat: implement K-Means environmental clustering`
+- `feat: implement fuzzy C-means environmental clustering`
+- `feat: export versioned weather clustering features`
+- `test: validate clustering features and temporal alignment`
 - `feat: add mean-motion persistence and XGBoost baselines`
 
 All repository changes will be applied and pushed manually by the team. GitHub access from ChatGPT
 is strictly read-only.
 
-## 13. Immediate action items
+## 13. Immediate Action Items
 
-**Infrastructure owner**
+### Infrastructure Owner
 
 - [ ] Inventory the current SatelliteML Compose stack.
 - [ ] Verify connectivity options for both databases.
 - [ ] Implement the analysis environment.
 - [ ] Create and test read-only database access.
-- [ ] Establish the shared project dependencies and directory structure.
+- [ ] Establish shared dependencies and directory structure.
+- [ ] Define the initial environmental dataset schema with the project partner.
 - [ ] Export a small orbital sample and a small environmental sample.
+- [ ] Document how to reproduce or access the sample datasets.
 
-**Clustering owner**
+### Clustering Owner
 
 - [ ] Review the environmental dataset contract.
 - [ ] Identify the core weather features needed for the paper.
-- [ ] Prepare a preliminary K-Means and Fuzzy C-Means experiment.
-- [ ] Define initial clustering evaluation criteria.
+- [ ] Establish initial preprocessing and clustering evaluation criteria.
+- [ ] Implement a preliminary K-Means experiment.
+- [ ] Implement a preliminary Fuzzy C-Means experiment.
+- [ ] Produce preliminary figures and cluster statistics.
+- [ ] Export cluster IDs and FCM memberships using the agreed format.
+- [ ] Document model settings and preprocessing artifacts.
 
-**Joint**
+### Joint
 
-- [ ] Approve the research plan.
+- [ ] Approve the revised research scope without BIRCH.
+- [ ] Approve the derived clustering-feature storage approach.
 - [ ] Review dataset coverage and limitations.
 - [ ] Agree on the prediction target, initial horizon, and temporal split policy.
 - [ ] Review preliminary results before full-scale training.
+- [ ] Prepare a concise sample-results package for professor feedback.
 
-## 14. Definition of success
+## 14. Definition of Success
 
 The infrastructure is ready for active ML development when:
 
 - Both research databases can be accessed read-only from one reproducible environment.
 - Existing ingestion and legacy database services continue working without disruption.
 - The orbital and environmental Parquet interfaces are documented and validated.
+- The clustering-output format is agreed upon and includes model provenance.
 - Both team members can run independent experiments without altering database state.
+- K-Means and FCM features can be joined to appropriate forecasting observations.
 - Forecasting samples are constructed with explicit input and target timing.
-- Results can be reproduced from saved configurations and dataset manifests.
+- Training, validation, and test data remain isolated throughout preprocessing and model fitting.
+- Results can be reproduced from saved configurations, dataset manifests, and fitted model
+  artifacts.
 
 **The near-term objective is not to finish every algorithm. It is to remove infrastructure
-dependencies so both contributors can begin meaningful experiments immediately.**
+dependencies so both contributors can begin meaningful experiments immediately, then integrate their
+results through stable, reproducible data interfaces.**
