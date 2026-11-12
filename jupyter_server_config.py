@@ -17,7 +17,7 @@ c.IdentityProvider.token = token
 c.ServerApp.ip = "0.0.0.0"
 c.ServerApp.port = 8888
 c.ServerApp.open_browser = False
-c.ServerApp.root_dir = "/lab"
+c.ServerApp.root_dir = "/lab/workspaces"
 
 # Initially accept only local/SSH-forwarded browser access.
 # Review this setting during VPN deployment.

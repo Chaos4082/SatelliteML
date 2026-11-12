@@ -15,7 +15,7 @@ services:
       - "127.0.0.1:8888:8888"
 
     volumes:
-      - ./:/lab/project:rw
+      - ./:/lab/workspaces/project:rw
       - /srv/satelliteml/workspaces:/lab/workspaces:rw
       - /srv/satelliteml/datasets:/lab/datasets:ro
       - /srv/satelliteml/results:/lab/results:rw
