@@ -1,0 +1,25 @@
+FROM python:3.14-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+COPY requirements-exporter.txt /tmp/requirements-exporter.txt
+
+RUN python -m pip install \
+    --no-cache-dir \
+    --only-binary=:all: \
+    -r /tmp/requirements-exporter.txt
+RUN groupadd -gid 1000 exporter \
+    && useradd \
+        --uid 1000 \
+        --gid 1000 \
+        --no-create-home \
+        --home-dir /tmp \
+        --shell /usr/sbin/nologin \
+        exporter
+
+COPY scripts/export_omni2.py /app/export_omni2.py
+
+USER 1000:1000
+
+ENTRYPOINT ["python", "/app/export_omni2.py"]

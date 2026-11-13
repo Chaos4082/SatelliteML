@@ -1,7 +1,7 @@
 numpy==2.3.4
 pandas==2.3.3
-pyarrow==19.0.1
-duckdb==1.4.1
+pyarrow==26.0.1
+duckdb==1.4.5
 
 scikit-learn==1.7.2
 scikit-fuzzy==0.5.0
