@@ -104,7 +104,7 @@ def main() -> None:
         parser.error("Year outside supported range")
 
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.version):
-        parser.error("Version must user lowercase letters, digits, _ or -")
+        parser.error("Version must use lowercase letters, digits, _ or -")
 
     if not re.fullmatch(r"[0-9a-fA-F]{64}", args.expected_sha256):
         parser.error("Expected SHA-256 must be 64 hexadecimal characters.")
