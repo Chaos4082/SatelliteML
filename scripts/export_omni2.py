@@ -245,6 +245,9 @@ def main() -> None:
         if target.exists():
             raise FileExistsError(f"Refusing to replace existing version: {target}")
 
+        # Allow authorized collaborators to read the published dataset:
+        staging.chmod(0o750)
+
         staging.rename(target)
 
         print(f"Published {row_count} rows to {target}")

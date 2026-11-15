@@ -37,6 +37,7 @@ services:
 
     pids_limit: 512
     shm_size: "1gb"
+    mem_limit: 48g
 
     command: ["jupyter", "lab", "--no-browser"]
 
@@ -76,8 +77,7 @@ services:
 
     pids_limit: 512
     shm_size: "1gb"
-    mem_limit: 16g
-    cpus: 8
+    mem_limit: 48g
 
     command: ["jupyter", "lab", "--no-browser"]
 
