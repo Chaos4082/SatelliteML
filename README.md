@@ -76,6 +76,8 @@ Large datasets, local workspaces, and database credentials remain outside Git.
   proposed project scope.
 - [Implementation Plan](docs/implementation-plan.md) — Infrastructure, dataset interfaces,
   development responsibilities, and milestones.
+- [Clustering Onboarding](docs/clustering-onboarding.md) — Environment access, environmental
+  dataset, and initial K-Means/FCM deliverables for the clustering workstream.
 
 Both documents are working plans subject to team review and revision.
 
