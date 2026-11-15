@@ -9,7 +9,7 @@ RUN python -m pip install \
     --no-cache-dir \
     --only-binary=:all: \
     -r /tmp/requirements-exporter.txt
-RUN groupadd -gid 1000 exporter \
+RUN groupadd --gid 1000 exporter \
     && useradd \
         --uid 1000 \
         --gid 1000 \

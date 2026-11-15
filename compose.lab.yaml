@@ -40,6 +40,44 @@ services:
 
     command: ["jupyter", "lab", "--no-browser"]
 
+  exporter:
+    profiles: ["export"]
+
+    build:
+      context: .
+      dockerfile: Dockerfile.exporter
+    image: satelliteml-lab:exporter
+
+    user: "1000:1000"
+    init: true
+    restart: no
+    network_mode: none
+
+    volumes:
+      - type: bind
+        source: /srv/satelliteml/sources/omni2
+        target: /sources
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: /srv/satelliteml/datasets
+        target: /exports
+        bind:
+          create_host_path: false
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=268435456
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
 secrets:
   jupyter_token:
     file: /srv/satelliteml/secrets/jupyter-token
