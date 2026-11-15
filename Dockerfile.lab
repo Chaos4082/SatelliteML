@@ -36,7 +36,15 @@ RUN groupadd --gid 1000 lab \
 		/lab/datasets \
 		/lab/models \
 		/lab/results \
-		/etc/jupyter
+		/etc/jupyter \
+	&& groupadd --gid 1001 lab-dominic \
+	&& useradd \
+		--uid 1001 \
+		--gid 1001 \
+		--create-home \
+		--home-dir /home/lab-dominic \
+		--shell /bin/bash \
+		lab-dominic
 
 COPY jupyter_server_config.py \
      /etc/jupyter/jupyter_server_config.py

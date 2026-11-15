@@ -40,6 +40,47 @@ services:
 
     command: ["jupyter", "lab", "--no-browser"]
 
+  jupyter-dominic:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    image: satelliteml-lab:jupyter
+
+    user: "1001:1001"
+    init: true
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8889:8888"
+
+    volumes:
+      - /srv/satelliteml/workspaces/dominic:/lab/workspaces:rw
+      - /srv/satelliteml/datasets:/lab/datasets:ro
+      - /srv/satelliteml/results/dominic:/lab/results:rw
+      - /srv/satelliteml/models/dominic:/lab/models:rw
+
+    secrets:
+      - source: jupyter_dominic_token
+        target: jupyter_token
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=536870912
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    pids_limit: 512
+    shm_size: "1gb"
+    mem_limit: 16g
+    cpus: 8
+
+    command: ["jupyter", "lab", "--no-browser"]
+
   exporter:
     profiles: ["export"]
 
@@ -81,3 +122,5 @@ services:
 secrets:
   jupyter_token:
     file: /srv/satelliteml/secrets/jupyter-token
+  jupyter_dominic_token:
+    file: /srv/satelliteml/secrets/jupyter-dominic-token
