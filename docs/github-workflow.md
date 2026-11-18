@@ -283,6 +283,10 @@ We use separate Git branches to keep experimental work isolated until it has bee
 
 The default `main` branch contains the shared project code.
 
+The `main` branch is protected by GitHub. Direct pushes are not permitted; all changes must be
+submitted through pull requests and approved before merging. See [Branch Protection and Pull
+Requests](#9-branch-protection-and-pull-requests) for the complete workflow.
+
 Before beginning a new piece of work, update your local `main` branch:
 
 ```bash
@@ -447,32 +451,137 @@ For later changes on this branch, you can usually use:
 git push
 ```
 
-## 9. Open a Pull Request
+## 9. Branch Protection and Pull Requests
 
-A pull request (PR) lets you propose merging your work into the shared project.
+### Why is `main` protected?
 
-After pushing your branch:
+The `main` branch represents the shared, reviewed version of SatelliteML.
+
+GitHub branch protection prevents contributors from pushing changes directly to `main`. Instead,
+changes must be developed on a separate branch and integrated through a pull request (PR).
+
+This policy applies to both contributors, including the repository owner.
+
+The purpose is to:
+
+- Prevent accidental changes to shared code.
+- Allow the other contributor to review changes before integration.
+- Keep a record of proposed changes and technical discussions.
+- Reduce the likelihood of introducing regressions or incompatible changes.
+
+**You have permission to create and push your own branches.** Branch protection does not prevent
+normal development.
+
+### Review requirements
+
+The project uses a protected `main` branch with the following workflow:
+
+1. Create a feature branch from the latest `main`.
+2. Develop, commit, and push your changes to that branch.
+3. Open a pull request targeting `main`.
+4. Obtain at least **one approving review** from another contributor.
+5. Address any requested changes and resolve review discussions.
+6. Merge the approved pull request into `main`.
+
+A contributor cannot approve their own pull request to satisfy the required approval.
+
+If new commits are pushed after approval, GitHub may invalidate the previous approval and require
+another review, depending on the configured branch protection settings.
+
+Force-pushing or deleting `main` is prohibited.
+
+### Creating a pull request
+
+After pushing your feature branch:
 
 1. Open <https://github.com/adrienabbey/SatelliteML>.
-2. Select your `dominic/environmental-clustering` branch.
-3. Click **Compare & pull request**, or use the **Pull requests** tab.
-4. Set the destination branch to `main`.
-5. Write a short description of your changes.
-6. Submit the pull request for review.
+2. Navigate to **Pull requests**.
+3. Click **New pull request**.
+4. Set the base branch to `main`.
+5. Set the compare branch to your feature branch.
+6. Review the proposed changes.
+7. Provide a descriptive title and summary.
+8. Create the pull request and request review from Adrien.
 
-A useful PR description includes:
+For example:
 
-- What the implementation does.
-- What dataset it uses.
-- How it was tested.
-- Any known limitations.
-- Relevant figures or results.
+**Title:** `feat: implement initial K-Means clustering`
 
-Adrien can review the implementation, ask questions, and suggest changes before merging.
+**Description:**
 
-If you make additional commits and push them to the same branch, the open PR updates automatically.
+- Implements K-Means clustering for the OMNI2 environmental dataset.
+- Adds feature scaling and missing-value handling.
+- Evaluates candidate cluster counts.
+- Includes preliminary clustering visualizations.
+- Uses the established chronological training and validation splits.
 
-**Do not merge your own PR into `main` until the team has reviewed and approved it.**
+Describe how you tested your changes and mention any known limitations.
+
+### Responding to feedback
+
+If your reviewer requests changes, you do not need to create another branch or pull request.
+
+Continue working on the existing feature branch:
+
+```bash
+cd /lab/workspaces/SatelliteML
+
+git status
+git branch --show-current
+```
+
+Make the requested changes, save your files, and commit them:
+
+```bash
+git add path/to/changed-file.py
+git commit -m "fix: address clustering review feedback"
+git push
+```
+
+The existing pull request updates automatically.
+
+Respond to review comments on GitHub and resolve discussions once the concerns have been addressed.
+
+The pull request can be merged after the required approval and other applicable protection checks
+are satisfied.
+
+### After your pull request is merged
+
+Once your changes have been merged into `main`, update your local copy:
+
+```bash
+cd /lab/workspaces/SatelliteML
+
+git switch main
+git pull --ff-only
+```
+
+Create a fresh branch for the next independent task:
+
+```bash
+git switch -c dominic/next-feature
+```
+
+Avoid continuing new, unrelated development on an old merged branch.
+
+### What if Git rejects a push?
+
+If you attempt:
+
+```bash
+git push origin main
+```
+
+GitHub may reject it because `main` is protected.
+
+**This is expected behavior, not a permissions problem.**
+
+Do not attempt to bypass the protection or force-push.
+
+Instead, make sure your changes are committed to a feature branch and open a pull request.
+
+If you accidentally made local commits on `main`, preserve your work and ask for help moving them to
+a feature branch. Do not use `git reset --hard` to resolve the situation.
 
 ## 10. Everyday Git Workflow
 
