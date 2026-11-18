@@ -67,6 +67,13 @@ are rebuilt or recreated.
 The JupyterLab terminal provides a Bash shell. To open one, use **File → New Launcher → Terminal**.
 Do not select Python Console.
 
+### GitHub setup
+
+For first-time GitHub authentication, repository cloning, feature branches, commits, and pull
+requests, see the [GitHub Development Guide](github-workflow.md).
+
+Complete this setup before beginning development that you intend to commit to the shared repository.
+
 ## 3. Initial Dataset
 
 **Dataset:** `omni2_2025_v1`

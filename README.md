@@ -78,6 +78,8 @@ Large datasets, local workspaces, and database credentials remain outside Git.
   development responsibilities, and milestones.
 - [Clustering Onboarding](docs/clustering-onboarding.md) — Environment access, environmental
   dataset, and initial K-Means/FCM deliverables for the clustering workstream.
+- [GitHub Development Guide](docs/github-workflow.md) — First-time GitHub setup, SSH authentication,
+  development branches, and pull requests for JupyterLab contributors.
 
 Both documents are working plans subject to team review and revision.
 
