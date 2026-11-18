@@ -26,7 +26,7 @@ After connecting to the private network, open an SSH tunnel:
 ```bash
 ssh -N -o ExitOnForwardFailure=yes \
   -L 127.0.0.1:8889:127.0.0.1:8889 \
-  dominic-tunnel@FRAMEWORK_PRIVATE_ADDRESS
+  SSH_TUNNEL_USER@FRAMEWORK_PRIVATE_ADDRESS
 ```
 
 Open <http://127.0.0.1:8889/lab> and enter the Jupyter token provided privately by the
@@ -50,6 +50,22 @@ The project repository is maintained separately on GitHub. Do not assume that fi
 workspace are automatically committed or pushed to GitHub.
 
 Do not modify original datasets or store credentials in notebooks.
+
+### Container identity and Git configuration
+
+Your Linux username inside JupyterLab is `dominic`.
+
+Your persistent home directory is `/home/dominic`. It contains personal configuration files,
+including `.ssh/`, `.gitconfig`, Jupyter settings, and IPython settings.
+
+Your persistent working directory is `/lab/workspaces`. Clone the SatelliteML GitHub repository here
+and create notebooks and scripts inside that checkout.
+
+These directories are separate from Adrien's container. They remain persistent when the containers
+are rebuilt or recreated.
+
+The JupyterLab terminal provides a Bash shell. To open one, use **File → New Launcher → Terminal**.
+Do not select Python Console.
 
 ## 3. Initial Dataset
 

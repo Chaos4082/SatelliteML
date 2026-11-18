@@ -1,7 +1,7 @@
 name: satelliteml-lab
 
 services:
-  jupyter:
+  jupyter-adrien:
     build:
       context: .
       dockerfile: Dockerfile.lab
@@ -11,18 +11,29 @@ services:
     init: true
     restart: unless-stopped
 
+    environment:
+      HOME: /home/adrien
+      USER: adrien
+      LOGNAME: adrien
+      JUPYTER_CONFIG_DIR: /home/adrien/.jupyter/config
+      JUPYTER_RUNTIME_DIR: /home/adrien/.jupyter/runtime
+      JUPYTER_DATA_DIR: /home/adrien/.jupyter/data
+      IPYTHONDIR: /home/adrien/.ipython
+
     ports:
       - "127.0.0.1:8888:8888"
 
     volumes:
+      - /srv/satelliteml/homes/adrien:/home/adrien:rw
+      - /srv/satelliteml/workspaces/adrien:/lab/workspaces:rw
       - ./:/lab/workspaces/project:rw
-      - /srv/satelliteml/workspaces:/lab/workspaces:rw
       - /srv/satelliteml/datasets:/lab/datasets:ro
       - /srv/satelliteml/results:/lab/results:rw
       - /srv/satelliteml/models:/lab/models:rw
 
     secrets:
-      - jupyter_token
+      - source: jupyter_adrien_token
+        target: jupyter_token
 
     read_only: true
 
@@ -51,10 +62,20 @@ services:
     init: true
     restart: unless-stopped
 
+    environment:
+      HOME: /home/dominic
+      USER: dominic
+      LOGNAME: dominic
+      JUPYTER_CONFIG_DIR: /home/dominic/.jupyter/config
+      JUPYTER_RUNTIME_DIR: /home/dominic/.jupyter/runtime
+      JUPYTER_DATA_DIR: /home/dominic/.jupyter/data
+      IPYTHONDIR: /home/dominic/.ipython
+
     ports:
       - "127.0.0.1:8889:8888"
 
     volumes:
+      - /srv/satelliteml/homes/dominic:/home/dominic:rw
       - /srv/satelliteml/workspaces/dominic:/lab/workspaces:rw
       - /srv/satelliteml/datasets:/lab/datasets:ro
       - /srv/satelliteml/results/dominic:/lab/results:rw
@@ -120,7 +141,8 @@ services:
       - no-new-privileges:true
 
 secrets:
-  jupyter_token:
+  jupyter_adrien_token:
     file: /srv/satelliteml/secrets/jupyter-token
+
   jupyter_dominic_token:
     file: /srv/satelliteml/secrets/jupyter-dominic-token
