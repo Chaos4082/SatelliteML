@@ -19,6 +19,7 @@ RUN groupadd --gid 1000 exporter \
         exporter
 
 COPY scripts/export_omni2.py /app/export_omni2.py
+COPY scripts/export_tle.py /app/export_tle.py
 
 USER 1000:1000
 

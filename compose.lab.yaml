@@ -140,6 +140,46 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  exporter-tle:
+    profiles: ["export"]
+
+    build:
+      context: .
+      dockerfile: Dockerfile.exporter
+    image: satelliteml-lab:exporter
+
+    entrypoint: ["python", "/app/export_tle.py"]
+
+    user: "1000:1000"
+    init: true
+    restart: "no"
+    network_mode: none
+
+    volumes:
+      - type: bind
+        source: ${HOME}/backups/wrightstate-sat-research/gp-history-bulk/2025.zip
+        target: /sources/2025.zip
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: /srv/satelliteml/datasets
+        target: /exports
+        bind:
+          create_host_path: false
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=268435456
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
 secrets:
   jupyter_adrien_token:
     file: /srv/satelliteml/secrets/jupyter-token
