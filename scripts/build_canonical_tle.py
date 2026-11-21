@@ -14,7 +14,7 @@ from pathlib import Path
 
 import duckdb
 
-SOURCE_ROOT = Path("/lab/datasets/orbital/spce_track_tle_2025_v1")
+SOURCE_ROOT = Path("/lab/datasets/orbital/space_track_tle_2025_v1")
 OUTPUT_ROOT = Path("/lab/results/orbital")
 VERSION = "space_track_tle_2025_canonical_v1"
 
@@ -25,7 +25,7 @@ EXPECTED_EXCESS = 3_134_961
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(4 * 1014 * 1024), b""):
+        for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -123,12 +123,12 @@ def main() -> None:
         if rows != EXPECTED_ROWS:
             raise ValueError(f"Unexpected row count: {rows}")
         if excess != EXPECTED_EXCESS:
-            raise ValueError(f"Unexpected collection excess: {satellites}")
+            raise ValueError(f"Unexpected collision excess: {excess}")
         if satellites != 31_711:
             raise ValueError(f"Unexpected satellite count: {satellites}")
 
         manifest = {
-            "dataset": "space_tracK_tle_canonical",
+            "dataset": "space_track_tle_canonical",
             "version": VERSION,
             "created_at_utc": datetime.now(UTC).isoformat(),
             "source_version": source_manifest["version"],
