@@ -106,9 +106,14 @@ The dataset preserves missing measurements without imputation. The `available_at
 because operational availability times are not established for these retrospective records.
 Historical observations must not be assumed to have been available at their measurement timestamps.
 
-The 2025 weather observations do not directly overlap orbital records collected in 2026. Later
-forecasting experiments will require environmental coverage matching the eligible orbital prediction
-periods.
+The 2025 OMNI2 observations do not overlap orbital records collected in 2026, but they do overlap
+the independently exported 2025 Space-Track GP-history dataset. This provides a suitable historical
+period for investigating controlled, retrospective time-aligned fusion. Neither TLE epochs nor OMNI2
+measurement timestamps establish operational publication times.
+
+The [2025 TLE Dataset Audit](tle-2025-audit.md) documents the validated 20.78-million-record orbital
+dataset, repeated-epoch behavior, mean-motion disagreements, temporal coverage, and initial
+satellite eligibility criteria. Canonicalization and forecasting sample construction remain pending.
 
 Higher-resolution OMNI products may be investigated separately. The hourly dataset remains the
 initial clustering baseline.

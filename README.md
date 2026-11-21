@@ -52,6 +52,14 @@ assuming the existing fused dataset is optimal.
 The first validated environmental dataset contains 8,760 hourly NASA OMNI2 observations from 2025,
 including 8,687 observations with all eight selected weather features present.
 
+The 2025 Space-Track GP-history dataset has also been exported and independently validated:
+20,779,601 TLE pairs covering 31,711 NORAD catalog IDs. Subsequent analysis identified 17,644,640
+distinct satellite/epoch combinations, substantial same-epoch repetition, and 19,913 satellites
+meeting preliminary temporal-coverage criteria.
+
+See the [2025 TLE Dataset Audit](docs/tle-2025-audit.md) for provenance, validation results,
+temporal coverage, data-quality findings, and implications for ML preprocessing.
+
 See [Data Strategy](docs/data-strategy.md) for details.
 
 ## Development Environment
