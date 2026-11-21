@@ -3,20 +3,17 @@
 
 ## Purpose and Status
 
-This document records the provenance, validation results, quality
-exceptions, repetition patterns, and temporal characteristics of
-the 2025 Space-Track GP-history TLE dataset.
+This document records the provenance, validation results, quality exceptions, repetition patterns,
+and temporal characteristics of the 2025 Space-Track GP-history TLE dataset.
 
-The dataset supports the SatelliteML investigation of whether
-historical space-weather measurements improve prediction of
-future satellite mean motion.
+The dataset supports the SatelliteML investigation of whether historical space-weather measurements
+improve prediction of future satellite mean motion.
 
-**Status:** Source export and independent integrity audit complete.
-Exploratory coverage analysis complete. Canonicalization, temporal
-sampling, and ML preprocessing not yet implemented.
+**Status:** Source export and independent integrity audit complete. Exploratory coverage analysis
+complete. Canonicalization, temporal sampling, and ML preprocessing not yet implemented.
 
-All measurements below describe the original published
-`space_track_tle_2025_v1` Parquet dataset unless otherwise noted.
+All measurements below describe the original published `space_track_tle_2025_v1` Parquet dataset
+unless otherwise noted.
 
 ## 1. Source and Provenance
 
@@ -33,12 +30,11 @@ All measurements below describe the original published
 | Exported at (UTC) | 2026-11-21 00:11:14 |
 | Publication timestamps | Unknown |
 
-The exporter directly streams the ZIP member, validates both
-source checksums, parses and preserves fixed-width TLE pairs,
-and writes versioned Parquet with a provenance manifest.
+The exporter directly streams the ZIP member, validates both source checksums, parses and preserves
+fixed-width TLE pairs, and writes versioned Parquet with a provenance manifest.
 
-The original line 1 and line 2 text is retained for every record,
-including records whose orbital fields cannot be fully parsed.
+The original line 1 and line 2 text is retained for every record, including records whose orbital
+fields cannot be fully parsed.
 
 ### File sizes and fingerprints
 
@@ -64,8 +60,8 @@ including records whose orbital fields cannot be fully parsed.
 
 `df27692a3187270ac232279fff3b58c220e95412fa9dd07446029fa9dc31d5e0`
 
-The script hash is specific to the original export. Subsequent
-exporter fixes do not retroactively change the v1 Parquet or manifest.
+The script hash is specific to the original export. Subsequent exporter fixes do not retroactively
+change the v1 Parquet or manifest.
 
 ### Dataset location
 
@@ -86,8 +82,8 @@ The original published dataset should remain immutable.
 
 ## 2. Independent Integrity Verification
 
-The completed export was independently checked using DuckDB,
-Parquet file hashing, and comparison with the earlier source scan.
+The completed export was independently checked using DuckDB, Parquet file hashing, and comparison
+with the earlier source scan.
 
 | Validation | Result |
 | --- | --- |
@@ -109,9 +105,8 @@ All independent audit assertions passed.
 - Latest epoch: `2025-12-31T22:22:20.946432+00:00`
 - All 20,779,601 records have epochs in 2025.
 
-An orbital epoch represents the reference time of the TLE orbital
-elements. It is **not** a verified source publication or
-availability timestamp.
+An orbital epoch represents the reference time of the TLE orbital elements. It is **not** a verified
+source publication or availability timestamp.
 
 Accordingly, `available_at_utc` is null for all records.
 
@@ -128,8 +123,7 @@ Accordingly, `available_at_utc` is null for all records.
 
 These counts match the independent scan of the source data.
 
-Records with missing or mismatched checksums were retained and
-flagged, rather than discarded.
+Records with missing or mismatched checksums were retained and flagged, rather than discarded.
 
 ### Orbital validation exceptions
 
@@ -147,19 +141,16 @@ All 22 exceptions were investigated.
 | 58435 | 13,363,087 | `49000-10` |
 | 53577 | 19,293,162 | `87000-10` |
 
-Both records have matching TLE checksums, but their BSTAR
-fields do not conform to the exporter's standard single-digit
-exponent parser.
+Both records have matching TLE checksums, but their BSTAR fields do not conform to the exporter's
+standard single-digit exponent parser.
 
-A two-digit negative exponent interpretation is plausible,
-but unverified. No numerical replacement is assumed.
+A two-digit negative exponent interpretation is plausible, but unverified. No numerical replacement
+is assumed.
 
-The v1 exporter leaves all parsed orbital numeric fields null
-when a field-level parsing exception occurs. The original TLE
-text remains available for recovery or reprocessing.
+The v1 exporter leaves all parsed orbital numeric fields null when a field-level parsing exception
+occurs. The original TLE text remains available for recovery or reprocessing.
 
-**Disposition:** Retain the original records. Do not silently
-infer corrected BSTAR values.
+**Disposition:** Retain the original records. Do not silently infer corrected BSTAR values.
 
 #### Twenty angular-range warnings
 
@@ -170,17 +161,14 @@ All 20 warnings arise from a value of exactly 360.0 degrees:
 | Right ascension of ascending node (RAAN) | 1 |
 | Mean anomaly | 19 |
 
-An angle of 360 degrees is equivalent to zero degrees.
-The original exporter's range check excluded the upper
-endpoint, causing these warnings.
+An angle of 360 degrees is equivalent to zero degrees. The original exporter's range check excluded
+the upper endpoint, causing these warnings.
 
-The exporter has subsequently been targeted for a validation
-correction. The existing v1 manifest nevertheless records
-the original 20 warnings.
+The exporter has subsequently been targeted for a validation correction. The existing v1 manifest
+nevertheless records the original 20 warnings.
 
-These warnings are not evidence of physically impossible
-orbits. They are also not a substitute for full orbital
-propagation validation.
+These warnings are not evidence of physically impossible orbits. They are also not a substitute for
+full orbital propagation validation.
 
 ## 4. Satellite Coverage
 
@@ -211,8 +199,8 @@ Observation-count distribution:
 | 500–999 | 19,712 | 15,930,624 |
 | 1,000+ | 1,738 | 2,294,855 |
 
-These counts include records sharing a satellite and epoch.
-They therefore overstate the number of distinct temporal keys.
+These counts include records sharing a satellite and epoch. They therefore overstate the number of
+distinct temporal keys.
 
 ## 5. Repeated-Epoch Analysis
 
@@ -230,19 +218,16 @@ They therefore overstate the number of distinct temporal keys.
 
 Every original raw TLE pair is unique.
 
-However, multiple distinct TLE records frequently refer to
-the same NORAD ID and exact epoch.
+However, multiple distinct TLE records frequently refer to the same NORAD ID and exact epoch.
 
-The excess same-epoch occurrences constitute approximately
-15.09% of all source records.
+The excess same-epoch occurrences constitute approximately 15.09% of all source records.
 
-**Important:** "Unique raw TLE" does not mean "independent
-orbital observation."
+**Important:** "Unique raw TLE" does not mean "independent orbital observation."
 
 ### Differences within repeated-epoch groups
 
-Repeated groups were classified by comparing fixed-width
-textual fields, not by performing orbit propagation.
+Repeated groups were classified by comparing fixed-width textual fields, not by performing orbit
+propagation.
 
 | Category | Groups | Excess occurrences |
 | --- | ---: | ---: |
@@ -257,16 +242,15 @@ Shares of excess occurrences:
 - Different selected dynamic fields: 7.74%.
 - Different orbital fields: 3.36%.
 
-Approximately 96.64% of excess occurrences are in groups
-whose six primary orbital fields have identical text.
+Approximately 96.64% of excess occurrences are in groups whose six primary orbital fields have
+identical text.
 
-The classifications compare selected field spans. They do
-not establish numerical or physical equivalence under SGP4.
+The classifications compare selected field spans. They do not establish numerical or physical
+equivalence under SGP4.
 
 ### Differences outside the compared orbital fields
 
-Within the 2,782,126 groups with matching orbital and
-selected dynamic fields:
+Within the 2,782,126 groups with matching orbital and selected dynamic fields:
 
 | Differing content | Groups |
 | --- | ---: |
@@ -277,21 +261,19 @@ selected dynamic fields:
 
 These counts overlap.
 
-Every group in this category differs in element-set number,
-suggesting repeated or revised element-set records with
-matching primary orbital fields.
+Every group in this category differs in element-set number, suggesting repeated or revised
+element-set records with matching primary orbital fields.
 
-Element-set number is not treated as a verified publication
-timestamp or a universally reliable ordering of revisions.
+Element-set number is not treated as a verified publication timestamp or a universally reliable
+ordering of revisions.
 
-Checksum-character differences can result from changes to
-other TLE characters and do not necessarily indicate an
-additional orbital difference.
+Checksum-character differences can result from changes to other TLE characters and do not
+necessarily indicate an additional orbital difference.
 
 ## 6. Same-Epoch Mean-Motion Disagreements
 
-The 102,240 groups with differing primary orbital fields
-were further examined for differences in mean motion.
+The 102,240 groups with differing primary orbital fields were further examined for differences in
+mean motion.
 
 For each group, the difference was calculated as:
 
@@ -310,24 +292,20 @@ For each group, the difference was calculated as:
 Key findings:
 
 - 65.85% of these groups have identical mean motion.
-- 96.79% have identical mean motion or a difference
-  below 0.000001 rev/day.
+- 96.79% have identical mean motion or a difference below 0.000001 rev/day.
 - Only 94 groups differ by at least 0.001 rev/day.
 
-These thresholds are descriptive, not validated physical
-significance thresholds.
+These thresholds are descriptive, not validated physical significance thresholds.
 
-In particular, even a difference below 0.000001 rev/day
-may matter if the intended prediction target is a very small
-change in mean motion.
+In particular, even a difference below 0.000001 rev/day may matter if the intended prediction target
+is a very small change in mean motion.
 
-The 94 larger disagreements should be retained as identifiable
-quality cases during downstream sensitivity analysis.
+The 94 larger disagreements should be retained as identifiable quality cases during downstream
+sensitivity analysis.
 
 ## 7. Temporal Spacing
 
-Repeated exact satellite/epoch keys were excluded before
-calculating consecutive temporal gaps.
+Repeated exact satellite/epoch keys were excluded before calculating consecutive temporal gaps.
 
 Distinct satellite/epoch keys: **17,644,640**.
 
@@ -344,9 +322,8 @@ Consecutive intervals: **17,612,929**.
 | 99th percentile | 79.686 |
 | Maximum | 7,025.683 |
 
-The minimum interval was displayed as zero after rounding,
-but the distinct-epoch analysis did not include exact
-duplicate satellite/epoch keys.
+The minimum interval was displayed as zero after rounding, but the distinct-epoch analysis did not
+include exact duplicate satellite/epoch keys.
 
 ### Gap distribution
 
@@ -359,36 +336,31 @@ duplicate satellite/epoch keys.
 | Above 24, up to 72 hours | 1,546,748 |
 | Above 72 hours | 205,442 |
 
-Approximately 90.05% of consecutive distinct-epoch
-intervals are no longer than 24 hours.
+Approximately 90.05% of consecutive distinct-epoch intervals are no longer than 24 hours.
 
 ### Subsecond intervals
 
-**848,457 intervals are greater than zero but shorter
-than one second**, representing approximately 4.82%
-of all consecutive intervals.
+**848,457 intervals are greater than zero but shorter than one second**, representing approximately
+4.82% of all consecutive intervals.
 
-These records have distinct epoch timestamps and should
-not be mistaken for exact timestamp duplicates.
+These records have distinct epoch timestamps and should not be mistaken for exact timestamp
+duplicates.
 
-Their frequency suggests that the temporal-key definition
-may still represent multiple near-coincident orbital records.
+Their frequency suggests that the temporal-key definition may still represent multiple
+near-coincident orbital records.
 
-Possible explanations include small epoch revisions,
-numerical adjustments, or other source-generation behavior.
-The cause has not been established.
+Possible explanations include small epoch revisions, numerical adjustments, or other
+source-generation behavior. The cause has not been established.
 
 No automatic merging of subsecond records has been performed.
 
-A future sensitivity analysis should evaluate whether
-near-coincident epochs inflate apparent observation density
-or affect forecasting-sample eligibility.
+A future sensitivity analysis should evaluate whether near-coincident epochs inflate apparent
+observation density or affect forecasting-sample eligibility.
 
 ## 8. Per-Satellite Temporal Eligibility
 
-The per-satellite audit measured unique epochs, first-to-last
-coverage, and the proportion of consecutive intervals at
-most 24 hours long.
+The per-satellite audit measured unique epochs, first-to-last coverage, and the proportion of
+consecutive intervals at most 24 hours long.
 
 | Criterion | Satellites |
 | --- | ---: |
@@ -398,13 +370,11 @@ most 24 hours long.
 | At least 80% of gaps no longer than 24 hours | 23,237 |
 | All three initial candidate criteria | 19,913 |
 
-The median of per-satellite median gaps is approximately
-10.83 hours.
+The median of per-satellite median gaps is approximately 10.83 hours.
 
 ### Preliminary candidate population
 
-An initial exploratory screening rule identifies satellites
-meeting all of the following:
+An initial exploratory screening rule identifies satellites meeting all of the following:
 
 1. At least 100 distinct epoch timestamps.
 2. First-to-last epoch span of at least 180 days.
@@ -414,22 +384,20 @@ meeting all of the following:
 
 This is not yet a final training population.
 
-In particular, the 848,457 subsecond intervals count toward
-the short-gap criterion. Eligibility may change after
-near-coincident observation behavior is better understood.
+In particular, the 848,457 subsecond intervals count toward the short-gap criterion. Eligibility may
+change after near-coincident observation behavior is better understood.
 
-The selection may also favor frequently tracked objects.
-Any resulting population bias must be documented.
+The selection may also favor frequently tracked objects. Any resulting population bias must be
+documented.
 
 ## 9. Implications for ML Design
 
 ### Canonical observation unit
 
-The raw TLE pair is the archival unit, but a different
-observation unit is needed for supervised forecasting.
+The raw TLE pair is the archival unit, but a different observation unit is needed for supervised
+forecasting.
 
-The initial canonicalization proposal is one representative
-per exact `(norad_id, epoch_utc)` key.
+The initial canonicalization proposal is one representative per exact `(norad_id, epoch_utc)` key.
 
 Proposed deterministic selection priority:
 
@@ -437,21 +405,52 @@ Proposed deterministic selection priority:
 2. Valid checksum status.
 3. Lowest source-pair number as a final tie-breaker.
 
-This is a reproducibility rule, not a claim that the selected
-record is the first published, newest, or most accurate.
+This is a reproducibility rule, not a claim that the selected record is the first published, newest,
+or most accurate.
 
-Derived data should retain provenance, the number of source
-records per epoch, and within-group target disagreement.
+Derived data should retain provenance, the number of source records per epoch, and within-group
+target disagreement.
 
-Near-coincident but distinct epochs should remain distinguishable
-until a separate policy has been evaluated.
+Near-coincident but distinct epochs should remain distinguishable until a separate policy has been
+evaluated.
+
+### Canonical Dataset v1: Implementation Results
+
+The first canonical dataset was successfully generated on November 21, 2026 (UTC).
+
+- **Version:** `space_track_tle_2025_canonical_v1`
+- **Source:** `space_track_tle_2025_v1`
+- **Canonical observations:** 17,644,640
+- **NORAD catalog IDs retained:** 31,711
+- **Excess source occurrences consolidated:** 3,134,961
+- **Groups with mean-motion disagreement >=0.001 rev/day:** 94
+- **Selected records with unresolved orbital parsing:** 2
+
+The transformation selects one representative for each exact `(norad_id, epoch_utc)` combination.
+Selection prioritizes successful orbital parsing, valid checksums, and finally the lowest
+source-pair number.
+
+The source-pair number is a deterministic tie-breaker, not evidence of publication chronology or
+orbital accuracy.
+
+The derived dataset retains source multiplicity and mean-motion spread statistics. Distinct
+timestamps separated by less than one second were not consolidated.
+
+**Canonical Parquet SHA-256:**
+
+`c21184cc8c1baa6e7ca512f57f865bba41d59be9bf6d8865d440cdf18c109ddc`
+
+The original source Parquet remains unchanged.
+
+Canonicalization has completed its internal consistency checks. Independent validation and ML
+sampling evaluation are separate steps.
 
 ### Proposed prediction task
 
 Primary research target:
 
-Future satellite mean motion, possibly expressed as change
-relative to the input observation's mean motion.
+Future satellite mean motion, possibly expressed as change relative to the input observation's mean
+motion.
 
 Candidate forecasting horizon:
 
@@ -459,12 +458,10 @@ Candidate forecasting horizon:
 - A preliminary target-matching tolerance of +/-1 hour.
 - Secondary experiments may examine 6-hour and 72-hour horizons.
 
-These settings are proposals. Actual matching rates, effective
-sample sizes, and the distribution of timing errors have not
-yet been measured.
+These settings are proposals. Actual matching rates, effective sample sizes, and the distribution of
+timing errors have not yet been measured.
 
-A prediction at a specified horizon must not be defined merely
-as "the next available TLE."
+A prediction at a specified horizon must not be defined merely as "the next available TLE."
 
 ### Baselines and experimental comparisons
 
@@ -473,42 +470,37 @@ The proposed comparison is:
 1. Persistence: predict unchanged mean motion.
 2. Orbital-only ML model.
 3. Orbital features plus historical OMNI2 measurements.
-4. Potential additional models using environmental
-   cluster assignments or fuzzy memberships.
+4. Potential additional models using environmental cluster assignments or fuzzy memberships.
 
-All comparisons should use a consistent eligible population,
-target definition, and evaluation split.
+All comparisons should use a consistent eligible population, target definition, and evaluation
+split.
 
-A model should not receive fields from the future target TLE
-as input features.
+A model should not receive fields from the future target TLE as input features.
 
 ### Temporal splitting and leakage
 
 Use chronological training, validation, and test partitions.
 
-Input observations and their future targets must be assigned
-without crossing evaluation boundaries improperly.
+Input observations and their future targets must be assigned without crossing evaluation boundaries
+improperly.
 
-Preprocessing, scaling, imputation, clustering, and learned
-transformations must be fitted using training-period data only.
+Preprocessing, scaling, imputation, clustering, and learned transformations must be fitted using
+training-period data only.
 
-Satellite identity and correlated orbital histories may also
-affect generalization estimates.
+Satellite identity and correlated orbital histories may also affect generalization estimates.
 
 ### Source availability limitation
 
-The TLE epoch is not a verified time of publication or
-operational availability.
+The TLE epoch is not a verified time of publication or operational availability.
 
-The 2025 NASA OMNI2 dataset also uses retrospective measurement
-timestamps; its operational publication times have not been
-established.
+The 2025 NASA OMNI2 dataset also uses retrospective measurement timestamps; its operational
+publication times have not been established.
 
-Therefore, results using these sources should be described as
-**retrospective epoch-aligned forecasting experiments**.
+Therefore, results using these sources should be described as **retrospective epoch-aligned
+forecasting experiments**.
 
-They must not be presented as proven real-time forecasting
-performance without additional availability evidence.
+They must not be presented as proven real-time forecasting performance without additional
+availability evidence.
 
 ## 10. Decisions and Outstanding Work
 
@@ -541,9 +533,8 @@ performance without additional availability evidence.
 
 ## 11. Reproducibility Notes
 
-All audit calculations were performed on the published v1
-Parquet using Python and DuckDB in the SatelliteML Jupyter
-container.
+All audit calculations were performed on the published v1 Parquet using Python and DuckDB in the
+SatelliteML Jupyter container.
 
 The principal aggregation units were:
 
@@ -554,42 +545,36 @@ The principal aggregation units were:
 
 Exact raw-pair duplication was checked using `(line1, line2)`.
 
-Field comparisons within repeated-epoch groups used fixed-width
-source substrings. Mean-motion disagreement used parsed numeric
-values.
+Field comparisons within repeated-epoch groups used fixed-width source substrings. Mean-motion
+disagreement used parsed numeric values.
 
-Temporal intervals were computed between sorted distinct
-microsecond-resolution epochs within each NORAD ID.
+Temporal intervals were computed between sorted distinct microsecond-resolution epochs within each
+NORAD ID.
 
 Approximate quantiles were used for gap-percentile summaries.
 
-The complete original Parquet and manifest are the authoritative
-input artifacts for reproducing these measurements.
+The complete original Parquet and manifest are the authoritative input artifacts for reproducing
+these measurements.
 
-The data in this document must not be silently reinterpreted
-as results from a later exporter or canonical dataset version.
+The data in this document must not be silently reinterpreted as results from a later exporter or
+canonical dataset version.
 
 ## 12. Summary
 
-The 2025 Space-Track archive contains 20.78 million unique raw
-TLE pairs from 31,711 NORAD catalog IDs.
+The 2025 Space-Track archive contains 20.78 million unique raw TLE pairs from 31,711 NORAD catalog
+IDs.
 
-Independent verification confirms that the source records were
-preserved and the published Parquet matches its provenance
-manifest.
+Independent verification confirms that the source records were preserved and the published Parquet
+matches its provenance manifest.
 
-Approximately 3.13 million source occurrences repeat a
-satellite/epoch key, but most have matching primary orbital
-fields. Differences in mean motion are generally small.
+Approximately 3.13 million source occurrences repeat a satellite/epoch key, but most have matching
+primary orbital fields. Differences in mean motion are generally small.
 
-Temporal coverage is promising: the median distinct-epoch
-interval is 9.799 hours, and 19,913 satellites meet the
-initial exploratory screening criteria.
+Temporal coverage is promising: the median distinct-epoch interval is 9.799 hours, and 19,913
+satellites meet the initial exploratory screening criteria.
 
-However, near-coincident timestamps, source availability
-uncertainty, and same-epoch version selection must be handled
-before constructing defensible supervised-learning samples.
+However, near-coincident timestamps, source availability uncertainty, and same-epoch version
+selection must be handled before constructing defensible supervised-learning samples.
 
-The next milestone is a versioned, reproducible canonical
-orbital dataset followed by a leakage-aware forecasting
-sample generator.
+The next milestone is a versioned, reproducible canonical orbital dataset followed by a
+leakage-aware forecasting sample generator.
