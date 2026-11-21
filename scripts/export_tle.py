@@ -154,7 +154,7 @@ def parse_exponent(field: str, name: str) -> float:
 
     exponent = int(exp) * (-1 if exp_sign == "-" else 1)
 
-    return (-1 if sign == -1 else 1) * (int(digits) / 100_000) * (10.0**exponent)
+    return (-1 if sign == "-" else 1) * (int(digits) / 100_000) * (10.0**exponent)
 
 
 def parse_orbital_fields(a: str, b: str) -> dict:
@@ -166,8 +166,8 @@ def parse_orbital_fields(a: str, b: str) -> dict:
         "mean_motion_dot_half_rev_day2": parse_float(a[33:43], "mean motion dot"),
         "mean_motion_ddot_sixth_rev_day3": parse_exponent(a[44:52], "mean motion ddot"),
         "bstar": parse_exponent(a[53:61], "BSTAR"),
-        "ephemeris_type": parse_int(b[62:63], "ephemeris type"),
-        "element_set_number": parse_int(b[64:68], "element set number"),
+        "ephemeris_type": parse_int(a[62:63], "ephemeris type"),
+        "element_set_number": parse_int(a[64:68], "element set number"),
         "inclination_deg": parse_float(b[8:16], "inclination"),
         "raan_deg": parse_float(b[17:25], "RAAN"),
         "eccentricity": int(ecc) / 10_000_000,
@@ -197,7 +197,7 @@ def parse_pair(first: bytes, second: bytes, pair_no: int) -> dict:
     except UnicodeError as exc:
         raise ValueError(f"Non-ASCII TLE pair {pair_no}") from exc
 
-    if not a.startswith("1 ") or b.startswith("2 "):
+    if not a.startswith("1 ") or not b.startswith("2 "):
         raise ValueError(f"Unexpected line numbers at pair {pair_no}")
 
     flag_a, flag_b = checksum_status(a), checksum_status(b)
@@ -375,6 +375,8 @@ def export(
             )
         if row_count != expected_pairs:
             raise ValueError(f"Pair count mismatch: {row_count} != {expected_pairs}")
+        if min_epoch is None or max_epoch is None:
+            raise ValueError("No valid TLE epochs found")
         if file_signature(archive_path) != before:
             raise ValueError("ZIP source changed during conversion")
         if pq.read_metadata(parquet_path).num_rows != row_count:
@@ -438,6 +440,7 @@ def main() -> None:
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--expected-zip-sha256", required=True)
+    parser.add_argument("--expected-member-sha256", required=True)
     parser.add_argument("--expected-pairs", type=int, required=True)
 
     args = parser.parse_args()

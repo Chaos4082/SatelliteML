@@ -52,6 +52,9 @@ def test_sample_fields_and_epoch():
     assert row["orbital_parse_ok"]
     assert row["orbital_physical_ok"]
     assert row["checksum_flags"] == 0
+    assert row["ephemeris_type"] == 0
+    assert row["element_set_number"] == 52
+    assert row["rev_number_at_epoch"] == 12930
 
 
 def test_quality_flags_and_alpha5():
@@ -163,3 +166,49 @@ def test_orphan_line_refuses_publication(tmp_path):
         tle.export(**params)
 
     assert not (params["output_root"] / params["version"]).exists()
+
+
+def test_negative_scientific_notation():
+    assert tle.parse_exponent("-12345-4", "BSTAR") == pytest.approx(-0.000012345)
+
+
+def test_reject_wrong_line_numbers():
+    incorrect_line2 = "1" + LINE2[1:]
+
+    with pytest.raises(ValueError, match="line numbers"):
+        tle.parse_pair(
+            LINE1.encode(),
+            incorrect_line2.encode(),
+            1,
+        )
+
+
+def test_cli_accepts_member_checksum(tmp_path, monkeypatch, capsys):
+    _, params = fixture_zip(tmp_path, [(LINE1, LINE2)])
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "export_tle.py",
+            "--archive",
+            str(params["archive_path"]),
+            "--output-root",
+            str(params["output_root"]),
+            "--year",
+            str(params["year"]),
+            "--version",
+            params["version"],
+            "--expected-zip-sha256",
+            params["expected_zip_sha256"],
+            "--expected-member-sha256",
+            params["expected_member_sha256"],
+            "--expected-pairs",
+            str(params["expected_pairs"]),
+        ],
+    )
+
+    tle.main()
+
+    output = json.loads(capsys.readouterr().out)
+    assert output["row_count"] == 1
