@@ -5,11 +5,11 @@ Reads the immutable source Parquet and writes a separately versioned derived dat
 is a tie-breaker, NOT publication order.
 """
 
-from datetime import UTC, datetime
 import hashlib
 import json
 import shutil
 import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 import duckdb
@@ -114,6 +114,9 @@ def main() -> None:
         """,
             [str(output)],
         ).fetchone()
+
+        if stats is None:
+            raise RuntimeError("Canonical dataset statistics query returned no rows")
 
         (rows, satellites, excess, large_conflicts, unresolved) = stats
 
