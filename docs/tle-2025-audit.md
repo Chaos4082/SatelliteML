@@ -616,6 +616,6 @@ satellites meet the initial exploratory screening criteria.
 However, near-coincident timestamps, source availability uncertainty, and same-epoch version
 selection must be handled before constructing defensible supervised-learning samples.
 
-Canonical orbital dataset v1 has now been generated. The next milestone is
-independent canonical validation, shared collaborator access, and a versioned,
-leakage-aware forecasting sample generator.
+Canonical orbital dataset v1 has now been generated and made accessible to both contributors. The
+next milestones are independent canonical validation and a versioned, leakage-aware forecasting
+sample generator.

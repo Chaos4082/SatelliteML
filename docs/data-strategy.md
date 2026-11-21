@@ -150,9 +150,10 @@ initial clustering baseline.
 Clustering experiments will compare K-Means and Fuzzy C-Means using relevant cluster-validity
 measures, feature distributions, interpretability, and stability analysis.
 
-XGBoost will predict mean motion from a later, distinct published orbital solution. A persistence
-baseline and an orbital-only model will be compared against models incorporating raw weather,
-K-Means assignments, and Fuzzy C-Means memberships.
+XGBoost will predict mean motion from a later, distinct TLE orbital epoch. Publication and
+operational availability timestamps are unknown, so this constitutes retrospective epoch-aligned
+forecasting. A persistence baseline and an orbital-only model will be compared against models
+incorporating raw weather, K-Means assignments, and Fuzzy C-Means memberships.
 
 The denoising autoencoder will require a suitable reconstruction or downstream evaluation objective
 and remains supplementary to the primary model comparisons.

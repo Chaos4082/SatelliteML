@@ -131,11 +131,11 @@ rejected by the original validation rule.
 
 **Version:** `space_track_tle_2025_canonical_v1`
 
-**Intended shared Parquet location:**
+**Shared Parquet location:**
 
 `/lab/datasets/orbital/space_track_tle_2025_canonical_v1/observations.parquet`
 
-**Intended shared manifest location:**
+**Shared manifest location:**
 
 `/lab/datasets/orbital/space_track_tle_2025_canonical_v1/manifest.json`
 

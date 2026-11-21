@@ -69,7 +69,6 @@ Current infrastructure:
 - **Compute:** AMD Ryzen AI Max+ 395, 128 GB RAM, Radeon 8060S
 - **Platform:** Ubuntu Server, Docker Compose
 - **Development:** Python 3.14, JupyterLab
-- **Data:** MariaDB and historical NASA OMNI2 files, with versioned Parquet datasets for analysis
 - **Libraries:** PyArrow, DuckDB, scikit-learn, scikit-fuzzy, XGBoost
 - **Data:** MariaDB, historical NASA OMNI2 and Space-Track TLE archives, and versioned Parquet
   datasets
@@ -113,7 +112,6 @@ Completed:
 Next steps:
 
 - [ ] Complete independent canonical dataset verification and regression tests.
-- [ ] Confirm shared access to the canonical dataset for both contributors.
 - [ ] Implement versioned forecasting samples and chronological splits.
 - [ ] Train and evaluate an orbital-only forecasting model.
 - [ ] Continue environmental K-Means and Fuzzy C-Means experiments.
