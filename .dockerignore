@@ -6,3 +6,4 @@
 !requirements-exporter.txt
 !scripts/
 !scripts/export_omni2.py
+!scripts/export_tle.py
