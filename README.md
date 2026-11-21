@@ -80,6 +80,8 @@ Large datasets, local workspaces, and database credentials remain outside Git.
 
 ## Project Planning
 
+- [2025 Dataset Guide](docs/2025-datasets-guide.md) — Current dataset status, shared access, orbital
+  and environmental schemas, example DuckDB queries, and exploratory research ideas.
 - [Research Plan](docs/research-plan.md) — Research objectives, experimental methodology, and
   proposed project scope.
 - [Implementation Plan](docs/implementation-plan.md) — Infrastructure, dataset interfaces,
@@ -93,16 +95,31 @@ Both documents are working plans subject to team review and revision.
 
 ## Status
 
-**Initial infrastructure operational; environmental dataset validation complete.**
+**2025 orbital and environmental data preparation complete; forecasting development underway.**
+
+Completed:
+
+- [x] Set up separate Docker Compose/JupyterLab environments for both contributors.
+- [x] Inspect the initial research database structure and data distributions.
+- [x] Export and independently validate the 2025 NASA OMNI2 dataset.
+- [x] Export and independently validate 20,779,601 historical TLE records.
+- [x] Investigate TLE data-quality exceptions, repeated epochs, and temporal coverage.
+- [x] Generate canonical TLE v1 with 17,644,640 satellite/epoch observations.
+- [x] Establish an initial 24-hour target-matching and persistence pilot.
 
 Next steps:
 
-- [x] Set up the Docker Compose/JupyterLab environment.
-- [x] Inspect the initial database structure and data distributions.
-- [x] Export and validate the 2025 OMNI2 environmental dataset.
-- [ ] Evaluate the existing fusion and sampling methodology.
-- [ ] Establish a reproducible preprocessing pipeline.
-- [ ] Begin clustering experiments.
+- [ ] Complete independent canonical dataset verification and regression tests.
+- [ ] Confirm shared access to the canonical dataset for both contributors.
+- [ ] Implement versioned forecasting samples and chronological splits.
+- [ ] Train and evaluate an orbital-only forecasting model.
+- [ ] Continue environmental K-Means and Fuzzy C-Means experiments.
+- [ ] Integrate raw and cluster-derived weather features into forecasting.
+
+**Final report:** December 7, 2026.
+
+See the [2025 Dataset Guide](docs/2025-datasets-guide.md) for access instructions and the [TLE
+Dataset Audit](docs/tle-2025-audit.md) for detailed validation findings.
 
 ## Related Project
 
