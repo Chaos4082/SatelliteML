@@ -74,6 +74,24 @@ requests, see the [GitHub Development Guide](github-workflow.md).
 
 Complete this setup before beginning development that you intend to commit to the shared repository.
 
+### New: Historical orbital datasets (2025)
+
+The project now includes a validated historical Space-Track TLE archive covering 2025, alongside the
+existing NASA OMNI2 environmental dataset.
+
+A canonical orbital dataset has also been generated, containing one representative record per exact
+satellite/epoch combination.
+
+These datasets support exploratory analysis of orbital changes and retrospective orbital-weather
+relationships. They do not replace the independent environmental clustering workstream.
+
+See the [2025 Dataset Guide](2025-datasets-guide.md) for dataset paths, access verification, DuckDB
+examples, quality limitations, and research ideas.
+
+**Access verified:** Both the original and canonical 2025 TLE datasets are readable from Dominic's
+JupyterLab environment. See the [2025 Dataset Guide](2025-datasets-guide.md) for their locations and
+examples.
+
 ## 3. Initial Dataset
 
 **Dataset:** `omni2_2025_v1`
@@ -124,8 +142,9 @@ Other columns include:
 - Repeated index values do not represent independent measurements.
 - The data is retrospective. Observation time alone does not establish when a final historical
   measurement was available.
-- This 2025 dataset is the clustering pilot, not yet the temporally aligned 2026 forecasting
-  dataset.
+- The 2025 OMNI2 dataset overlaps the 2025 historical TLE archive, enabling retrospective
+  orbital-weather analysis. The definitive time-aligned forecasting samples have not yet been
+  generated.
 
 ## 4. First Notebook: Verify Data Access
 

@@ -106,21 +106,38 @@ The dataset preserves missing measurements without imputation. The `available_at
 because operational availability times are not established for these retrospective records.
 Historical observations must not be assumed to have been available at their measurement timestamps.
 
-The 2025 OMNI2 observations do not overlap orbital records collected in 2026, but they do overlap
-the independently exported 2025 Space-Track GP-history dataset. This provides a suitable historical
-period for investigating controlled, retrospective time-aligned fusion. Neither TLE epochs nor OMNI2
-measurement timestamps establish operational publication times.
+The 2025 OMNI2 observations overlap the independently exported 2025 Space-Track GP-history dataset,
+providing a common historical period for retrospective orbital-weather analysis.
 
-The [2025 TLE Dataset Audit](tle-2025-audit.md) documents the validated 20.78-million-record orbital
-dataset, repeated-epoch behavior, mean-motion disagreements, temporal coverage, and initial
-satellite eligibility criteria. Canonicalization and forecasting sample construction remain pending.
+The source orbital dataset (`space_track_tle_2025_v1`) contains 20,779,601 TLE pairs. A derived
+canonical dataset (`space_track_tle_2025_canonical_v1`) has been generated with 17,644,640
+observations, selecting one representative per exact satellite/epoch key.
+
+The canonical dataset passed internal consistency checks and has been made accessible through the
+shared dataset directory. Access from Dominic's JupyterLab container was confirmed for both the
+original and canonical TLE datasets.
+
+Independent verification of the canonical output, forecasting sample construction, and chronological
+model evaluation remain outstanding.
+
+The initial 24-hour target-matching pilot found a 36.59% match rate after hourly input thinning,
+using a +/-1-hour matching tolerance. A preliminary persistence benchmark produced MAE of 0.00078038
+rev/day and RMSE of 0.00422713 rev/day. These are exploratory results, not final held-out evaluation
+metrics.
+
+See the [2025 Dataset Guide](2025-datasets-guide.md) for collaborator access and examples, and the
+[2025 TLE Dataset Audit](tle-2025-audit.md) for detailed data-quality and temporal findings.
+
+Neither orbital epochs nor OMNI2 observation timestamps establish when the corresponding data became
+operationally available. The current experiments must therefore be described as retrospective.
 
 Higher-resolution OMNI products may be investigated separately. The hourly dataset remains the
 initial clustering baseline.
 
 ### Initial Validation
 
-- [ ] Measure repeated orbital epochs and fused snapshots per satellite.
+- [x] Measure repeated orbital epochs per satellite in the 2025 Space-Track dataset.
+- [ ] Measure repeated fused snapshots per satellite in the existing database.
 - [ ] Examine the age and temporal alignment of orbital and weather measurements.
 - [ ] Identify missing, invalid, and potentially stale features across the broader datasets.
 - [ ] Review orbital source-selection and freshness logic.
@@ -133,9 +150,10 @@ initial clustering baseline.
 Clustering experiments will compare K-Means and Fuzzy C-Means using relevant cluster-validity
 measures, feature distributions, interpretability, and stability analysis.
 
-XGBoost will predict mean motion from a later, distinct published orbital solution. A persistence
-baseline and an orbital-only model will be compared against models incorporating raw weather,
-K-Means assignments, and Fuzzy C-Means memberships.
+XGBoost will predict mean motion from a later, distinct TLE orbital epoch. Publication and
+operational availability timestamps are unknown, so this constitutes retrospective epoch-aligned
+forecasting. A persistence baseline and an orbital-only model will be compared against models
+incorporating raw weather, K-Means assignments, and Fuzzy C-Means memberships.
 
 The denoising autoencoder will require a suitable reconstruction or downstream evaluation objective
 and remains supplementary to the primary model comparisons.

@@ -458,8 +458,13 @@ Candidate forecasting horizon:
 - A preliminary target-matching tolerance of +/-1 hour.
 - Secondary experiments may examine 6-hour and 72-hour horizons.
 
-These settings are proposals. Actual matching rates, effective sample sizes, and the distribution of
-timing errors have not yet been measured.
+A June 1–7, 2025 pilot measured 24-hour target availability using several tolerances. The +/-1-hour
+window matched 36.63% of eligible raw inputs, while the hourly-thinned persistence pilot matched
+36.59%.
+
+These results support using +/-1 hour as the initial proposed tolerance, subject to full-year
+evaluation and sensitivity analysis. The exact prediction interval should be retained for every
+generated sample.
 
 A prediction at a specified horizon must not be defined merely as "the next available TLE."
 
@@ -544,20 +549,27 @@ persistence, orbital-only models, and models incorporating space weather.
 - [x] Quantify same-epoch mean-motion disagreements.
 - [x] Measure overall temporal gaps.
 - [x] Assess preliminary per-satellite temporal coverage.
+- [x] Implement deterministic one-record-per-satellite/epoch canonicalization.
+- [x] Generate canonical v1 and verify its internal row and collision counts.
+- [x] Measure 24-hour target-matching rates across several tolerances.
+- [x] Establish an exploratory, hourly-thinned 24-hour persistence benchmark.
+- [x] Verify original and canonical TLE dataset readability from the collaborator's JupyterLab
+  container.
 
 ### Remaining
 
-- [ ] Confirm and test the updated exporter validation behavior.
-- [ ] Decide whether a new dataset version is warranted.
-- [ ] Inspect the 94 larger same-epoch mean-motion disagreements.
-- [ ] Characterize subsecond and near-coincident epochs.
-- [ ] Implement and test deterministic canonicalization.
-- [ ] Reevaluate eligibility after canonicalization.
-- [ ] Measure future-horizon target-match rates.
-- [ ] Establish chronological evaluation partitions.
-- [ ] Implement persistence and orbital-only baselines.
-- [ ] Add historical OMNI2 features with explicit alignment.
-- [ ] Evaluate whether environmental features improve prediction.
+- [ ] Complete independent canonical Parquet verification.
+- [ ] Add regression tests for canonical representative selection and near-coincident epochs.
+- [ ] Add regression tests for the updated 360-degree angular-range validation.
+- [ ] Determine whether a revised source dataset version is warranted.
+- [ ] Investigate the 94 larger same-epoch mean-motion disagreements.
+- [ ] Characterize subsecond and near-coincident observations.
+- [ ] Reevaluate satellite eligibility after applying final sampling rules.
+- [ ] Implement versioned forecasting sample generation.
+- [ ] Establish chronological training, validation, and test partitions.
+- [ ] Train and evaluate an orbital-only forecasting baseline.
+- [ ] Integrate historical OMNI2 data with explicit temporal alignment.
+- [ ] Evaluate raw weather and environmental clustering features.
 
 ## 11. Reproducibility Notes
 
@@ -604,5 +616,6 @@ satellites meet the initial exploratory screening criteria.
 However, near-coincident timestamps, source availability uncertainty, and same-epoch version
 selection must be handled before constructing defensible supervised-learning samples.
 
-The next milestone is a versioned, reproducible canonical orbital dataset followed by a
-leakage-aware forecasting sample generator.
+Canonical orbital dataset v1 has now been generated and made accessible to both contributors. The
+next milestones are independent canonical validation and a versioned, leakage-aware forecasting
+sample generator.
