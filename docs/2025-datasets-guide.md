@@ -139,9 +139,18 @@ rejected by the original validation rule.
 
 `/lab/datasets/orbital/space_track_tle_2025_canonical_v1/manifest.json`
 
-**Availability note:** Canonical v1 was generated under Adrien's results directory. Its publication
-to the shared dataset directory and Dominic's access permissions must be verified before using the
-paths above.
+**Availability:** Both the original and canonical 2025 TLE datasets have been published to the
+shared, read-only dataset directory.
+
+Access was verified from Dominic's JupyterLab container:
+
+| Dataset | Verified readable rows |
+| --- | ---: |
+| `space_track_tle_2025_v1` | 20,779,601 |
+| `space_track_tle_2025_canonical_v1` | 17,644,640 |
+
+These checks confirm readability and expected Parquet row counts. Independent SHA-256 verification
+of the shared canonical copy remains pending.
 
 Canonical v1 contains 17,644,640 observations, with one representative per exact `(norad_id,
 epoch_utc)` combination.
@@ -209,7 +218,8 @@ permissions. Do not attempt to regenerate or overwrite the original data.
 The orbital datasets are large. DuckDB is recommended for selective queries rather than loading the
 entire Parquet file into pandas.
 
-The following example works with canonical v1 once shared access is available:
+The following example uses the canonical v1 dataset available through the shared, read-only dataset
+directory:
 
 ```python
 import duckdb

@@ -71,6 +71,8 @@ Current infrastructure:
 - **Development:** Python 3.14, JupyterLab
 - **Data:** MariaDB and historical NASA OMNI2 files, with versioned Parquet datasets for analysis
 - **Libraries:** PyArrow, DuckDB, scikit-learn, scikit-fuzzy, XGBoost
+- **Data:** MariaDB, historical NASA OMNI2 and Space-Track TLE archives, and versioned Parquet
+  datasets
 
 The JupyterLab environment runs in a separate Docker Compose project. Historical OMNI2 files are
 converted directly to Parquet using `scripts/export_omni2.py`, while database-derived exports will
@@ -91,7 +93,7 @@ Large datasets, local workspaces, and database credentials remain outside Git.
 - [GitHub Development Guide](docs/github-workflow.md) — First-time GitHub setup, SSH authentication,
   development branches, and pull requests for JupyterLab contributors.
 
-Both documents are working plans subject to team review and revision.
+The research and implementation plans remain working documents subject to team review and revision.
 
 ## Status
 
@@ -106,6 +108,7 @@ Completed:
 - [x] Investigate TLE data-quality exceptions, repeated epochs, and temporal coverage.
 - [x] Generate canonical TLE v1 with 17,644,640 satellite/epoch observations.
 - [x] Establish an initial 24-hour target-matching and persistence pilot.
+- [x] Verify both 2025 TLE datasets are readable from the collaborator's JupyterLab container.
 
 Next steps:
 

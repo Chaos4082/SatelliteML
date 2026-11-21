@@ -113,8 +113,12 @@ The source orbital dataset (`space_track_tle_2025_v1`) contains 20,779,601 TLE p
 canonical dataset (`space_track_tle_2025_canonical_v1`) has been generated with 17,644,640
 observations, selecting one representative per exact satellite/epoch key.
 
-The canonical dataset passed internal consistency checks. Independent validation, shared publication
-to both JupyterLab environments, and forecasting sample construction are the next steps.
+The canonical dataset passed internal consistency checks and has been made accessible through the
+shared dataset directory. Access from Dominic's JupyterLab container was confirmed for both the
+original and canonical TLE datasets.
+
+Independent verification of the canonical output, forecasting sample construction, and chronological
+model evaluation remain outstanding.
 
 The initial 24-hour target-matching pilot found a 36.59% match rate after hourly input thinning,
 using a +/-1-hour matching tolerance. A preliminary persistence benchmark produced MAE of 0.00078038
@@ -132,7 +136,8 @@ initial clustering baseline.
 
 ### Initial Validation
 
-- [ ] Measure repeated orbital epochs and fused snapshots per satellite.
+- [x] Measure repeated orbital epochs per satellite in the 2025 Space-Track dataset.
+- [ ] Measure repeated fused snapshots per satellite in the existing database.
 - [ ] Examine the age and temporal alignment of orbital and weather measurements.
 - [ ] Identify missing, invalid, and potentially stale features across the broader datasets.
 - [ ] Review orbital source-selection and freshness logic.

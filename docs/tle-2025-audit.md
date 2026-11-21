@@ -553,16 +553,17 @@ persistence, orbital-only models, and models incorporating space weather.
 - [x] Generate canonical v1 and verify its internal row and collision counts.
 - [x] Measure 24-hour target-matching rates across several tolerances.
 - [x] Establish an exploratory, hourly-thinned 24-hour persistence benchmark.
+- [x] Verify original and canonical TLE dataset readability from the collaborator's JupyterLab
+  container.
 
 ### Remaining
 
 - [ ] Complete independent canonical Parquet verification.
 - [ ] Add regression tests for canonical representative selection and near-coincident epochs.
-- [ ] Confirm and test updated exporter angular-range validation.
+- [ ] Add regression tests for the updated 360-degree angular-range validation.
 - [ ] Determine whether a revised source dataset version is warranted.
 - [ ] Investigate the 94 larger same-epoch mean-motion disagreements.
 - [ ] Characterize subsecond and near-coincident observations.
-- [ ] Verify shared canonical dataset availability for both contributors.
 - [ ] Reevaluate satellite eligibility after applying final sampling rules.
 - [ ] Implement versioned forecasting sample generation.
 - [ ] Establish chronological training, validation, and test partitions.

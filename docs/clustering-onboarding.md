@@ -88,8 +88,9 @@ relationships. They do not replace the independent environmental clustering work
 See the [2025 Dataset Guide](2025-datasets-guide.md) for dataset paths, access verification, DuckDB
 examples, quality limitations, and research ideas.
 
-**Note:** The canonical dataset was initially generated in Adrien's results directory. Its
-availability through the shared datasets mount must be confirmed.
+**Access verified:** Both the original and canonical 2025 TLE datasets are readable from Dominic's
+JupyterLab environment. See the [2025 Dataset Guide](2025-datasets-guide.md) for their locations and
+examples.
 
 ## 3. Initial Dataset
 
