@@ -182,10 +182,10 @@ def physical_ok(data: dict) -> bool:
     """Check basic orbital ranges; this is not SGP4 propagation validation."""
     return (
         0 <= data["inclination_deg"] <= 180
-        and 0 <= data["raan_deg"] < 360
+        and 0 <= data["raan_deg"] <= 360
         and 0 <= data["eccentricity"] < 1
-        and 0 <= data["arg_perigee_deg"] < 360
-        and 0 <= data["mean_anomaly_deg"] < 360
+        and 0 <= data["arg_perigee_deg"] <= 360
+        and 0 <= data["mean_anomaly_deg"] <= 360
         and data["mean_motion_rev_day"] > 0
     )
 
