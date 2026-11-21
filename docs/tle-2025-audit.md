@@ -502,6 +502,34 @@ forecasting experiments**.
 They must not be presented as proven real-time forecasting performance without additional
 availability evidence.
 
+### Initial 24-Hour Persistence Benchmark
+
+A pilot using June 1–7, 2025 input observations evaluated a 24-hour prediction horizon with a
++/-1-hour target tolerance.
+
+After selecting at most one input observation per satellite per UTC hour:
+
+| Metric | Result |
+| --- | ---: |
+| Eligible hourly-thinned inputs | 316,907 |
+| Matched prediction pairs | 115,941 |
+| Target availability | 36.59% |
+| Distinct target records | 114,717 |
+| Mean target timing error | 22.12 minutes |
+| Persistence MAE | 0.00078038 rev/day |
+| Persistence RMSE | 0.00422713 rev/day |
+| Median absolute change | 0.00005452 rev/day |
+
+The persistence model assumes unchanged mean motion between input and target epochs.
+
+RMSE substantially exceeds MAE, indicating that larger prediction errors have a strong influence on
+aggregate performance.
+
+These measurements are exploratory pilot results, not held-out test-set results.
+
+Future ML experiments must use identical target-matching and evaluation populations when comparing
+persistence, orbital-only models, and models incorporating space weather.
+
 ## 10. Decisions and Outstanding Work
 
 ### Completed
