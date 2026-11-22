@@ -33,7 +33,9 @@ The analysis should establish:
 **Concepts to understand:**
 
 Persistence assumes the last observed mean motion remains unchanged at the prediction target time.
-XGBoost attempts to predict the future value using learned relationships in the available features.
+XGBoost M0 predicts the change in satellite mean motion over approximately 24 hours using orbital
+characteristics from the input observation. The predicted future mean motion can be reconstructed by
+adding the predicted change to the current mean motion.
 
 Assuming P90 and P99 refer to absolute prediction errors:
 
