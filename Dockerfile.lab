@@ -1,0 +1,38 @@
+FROM python:3.14-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    HOME=/home/adrien
+
+RUN --mount=type=cache,target=/var/cache/apt,id=apt,sharing=locked \
+	--mount=type=cache,target=/var/lib/apt,id=aptlib,sharing=locked \
+	<<EOF
+set -e
+apt-get update
+apt-get install -y --no-install-recommends ca-certificates git openssh-client
+EOF
+
+COPY requirements-lab.txt /tmp/requirements-lab.txt
+
+RUN <<EOF
+set -e
+python -m pip install --no-cache-dir --only-binary=:all: -r /tmp/requirements-lab.txt
+mkdir -p /lab/project /lab/workspaces /lab/datasets /lab/models /lab/results /etc/jupyter
+groupadd --gid 1000 adrien
+useradd --uid 1000 --gid 1000 --home-dir /home/adrien --create-home --shell /bin/bash adrien
+groupadd --gid 1001 dominic
+useradd --uid 1001 --gid 1001 --home-dir /home/dominic --create-home --shell /bin/bash dominic
+EOF
+
+COPY jupyter_server_config.py \
+     /etc/jupyter/jupyter_server_config.py
+
+# Default identity; Compose overrides this for Dominic.
+USER 1000:1000
+
+WORKDIR /lab
+
+EXPOSE 8888
+
+CMD ["jupyter", "lab", "--no-browser"]

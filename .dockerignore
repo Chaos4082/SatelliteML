@@ -1,0 +1,9 @@
+*
+!Dockerfile.lab
+!requirements-lab.txt
+!jupyter_server_config.py
+!Dockerfile.exporter
+!requirements-exporter.txt
+!scripts/
+!scripts/export_omni2.py
+!scripts/export_tle.py

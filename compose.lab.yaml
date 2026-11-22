@@ -1,0 +1,188 @@
+name: satelliteml-lab
+
+services:
+  jupyter-adrien:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    image: satelliteml-lab:jupyter
+
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+
+    environment:
+      HOME: /home/adrien
+      USER: adrien
+      LOGNAME: adrien
+      JUPYTER_CONFIG_DIR: /home/adrien/.jupyter/config
+      JUPYTER_RUNTIME_DIR: /home/adrien/.jupyter/runtime
+      JUPYTER_DATA_DIR: /home/adrien/.jupyter/data
+      IPYTHONDIR: /home/adrien/.ipython
+
+    ports:
+      - "127.0.0.1:8888:8888"
+
+    volumes:
+      - /srv/satelliteml/homes/adrien:/home/adrien:rw
+      - /srv/satelliteml/workspaces/adrien:/lab/workspaces:rw
+      - ./:/lab/workspaces/project:rw
+      - /srv/satelliteml/datasets:/lab/datasets:ro
+      - /srv/satelliteml/results:/lab/results:rw
+      - /srv/satelliteml/models:/lab/models:rw
+
+    secrets:
+      - source: jupyter_adrien_token
+        target: jupyter_token
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=536870912
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    pids_limit: 512
+    shm_size: "1gb"
+    mem_limit: 48g
+
+    command: ["jupyter", "lab", "--no-browser"]
+
+  jupyter-dominic:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    image: satelliteml-lab:jupyter
+
+    user: "1001:1001"
+    init: true
+    restart: unless-stopped
+
+    environment:
+      HOME: /home/dominic
+      USER: dominic
+      LOGNAME: dominic
+      JUPYTER_CONFIG_DIR: /home/dominic/.jupyter/config
+      JUPYTER_RUNTIME_DIR: /home/dominic/.jupyter/runtime
+      JUPYTER_DATA_DIR: /home/dominic/.jupyter/data
+      IPYTHONDIR: /home/dominic/.ipython
+
+    ports:
+      - "127.0.0.1:8889:8888"
+
+    volumes:
+      - /srv/satelliteml/homes/dominic:/home/dominic:rw
+      - /srv/satelliteml/workspaces/dominic:/lab/workspaces:rw
+      - /srv/satelliteml/datasets:/lab/datasets:ro
+      - /srv/satelliteml/results/dominic:/lab/results:rw
+      - /srv/satelliteml/models/dominic:/lab/models:rw
+
+    secrets:
+      - source: jupyter_dominic_token
+        target: jupyter_token
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=536870912
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    pids_limit: 512
+    shm_size: "1gb"
+    mem_limit: 48g
+
+    command: ["jupyter", "lab", "--no-browser"]
+
+  exporter:
+    profiles: ["export"]
+
+    build:
+      context: .
+      dockerfile: Dockerfile.exporter
+    image: satelliteml-lab:exporter
+
+    user: "1000:1000"
+    init: true
+    restart: "no"
+    network_mode: none
+
+    volumes:
+      - type: bind
+        source: /srv/satelliteml/sources/omni2
+        target: /sources
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: /srv/satelliteml/datasets
+        target: /exports
+        bind:
+          create_host_path: false
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=268435456
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+  exporter-tle:
+    profiles: ["export"]
+
+    build:
+      context: .
+      dockerfile: Dockerfile.exporter
+    image: satelliteml-lab:exporter
+
+    entrypoint: ["python", "/app/export_tle.py"]
+
+    user: "1000:1000"
+    init: true
+    restart: "no"
+    network_mode: none
+
+    volumes:
+      - type: bind
+        source: ${HOME}/backups/wrightstate-sat-research/gp-history-bulk/2025.zip
+        target: /sources/2025.zip
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: /srv/satelliteml/datasets
+        target: /exports
+        bind:
+          create_host_path: false
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=268435456
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  jupyter_adrien_token:
+    file: /srv/satelliteml/secrets/jupyter-token
+
+  jupyter_dominic_token:
+    file: /srv/satelliteml/secrets/jupyter-dominic-token
