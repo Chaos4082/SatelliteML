@@ -150,6 +150,27 @@ and significance-test results.
 - Who is responsible for producing each analysis and plot?
 - Which results will be included in the paper versus the oral presentation?
 
+### Forecast Horizons and Delayed Environmental Effects
+
+The primary experiments use an approximately 24-hour forecasting horizon as an initial, consistent
+prediction task. This horizon was selected for experimental feasibility and target availability, not
+because a 24-hour delay has been established as optimal for modeling space-weather effects.
+
+Thermospheric density and orbital drag can respond to changing environmental conditions over
+different timescales. Consequently, a single environmental observation at the input epoch may not
+capture the recent activity most relevant to subsequent orbital evolution.
+
+Potential supplementary experiments include lagged environmental measurements, trailing-window
+averages and maxima, and comparisons across multiple forecast horizons (such as 6, 24, and 72
+hours).
+
+Historical feature construction must avoid future information, and any choice of time windows or
+forecast horizons based on model performance must use training and validation data rather than the
+final test set.
+
+**Decision pending:** Determine whether these sensitivity analyses are feasible within the project
+timeline or should be documented as future research.
+
 ## 5. Recommended order of execution
 
 **Priority 1: Establish trustworthy comparisons.** Confirm persistence and M0 evaluation
