@@ -229,7 +229,7 @@ model selection, or evaluation policy require separate justification and review.
 | ID | Finding or limitation | Current decision | Follow-up |
 | --- | --- | --- | --- |
 | FP-01 | Input sampling selects at most one eligible observation per NORAD object per UTC hour. | Preserve the current rule. Notebook validation reports zero duplicate hourly input groups. | Test that selected inputs are the earliest eligible source records. |
-| FP-02 | Targets are selected nearest to 24 hours within a 23–25-hour window. | Preserve the matching rule. | Independently verify target selection using source records and representative boundary cases. |
+| FP-02 | Targets are selected nearest to 24 hours within a 23–25-hour window. | Preserve the matching rule. A deterministic source-based check passed for 197 sampled pairs, including 82 cross-month pairs, with zero selection failures. | Verification is sampled rather than exhaustive; retain this limitation when reporting results. |
 | FP-03 | The published dataset reports 58,123 excess uses of target keys beyond distinct `(norad_id, target_epoch)` keys. | Allow target reuse under the documented matching procedure. | Account for sample dependence in statistical inference. |
 | FP-04 | Frequently observed objects contribute more samples to aggregate metrics. | Retain pair-weighted evaluation as the initial baseline. | Compare with per-object performance summaries. |
 | FP-05 | Forecast pairs require an eligible future observation, so sample coverage is not uniform across objects or time. | Document the matched-sample population. | Analyze matching coverage and possible selection bias. |
