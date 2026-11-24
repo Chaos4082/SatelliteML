@@ -9,11 +9,16 @@ and temporal characteristics of the 2025 Space-Track GP-history TLE dataset.
 The dataset supports the SatelliteML investigation of whether historical space-weather measurements
 improve prediction of future satellite mean motion.
 
-**Status:** Source export and independent integrity audit complete. Exploratory coverage analysis
-complete. Canonicalization, temporal sampling, and ML preprocessing not yet implemented.
+**Status:** Source export, independent source integrity audit, exploratory coverage analysis,
+canonical dataset v1 generation, and initial forecasting-pair construction are complete.
 
-All measurements below describe the original published `space_track_tle_2025_v1` Parquet dataset
-unless otherwise noted.
+The orbital-only full-year XGBoost baseline has been evaluated. Independent canonical dataset
+verification, selected regression tests, source-quality investigations, and later model comparisons
+remain in progress.
+
+All original-source measurements below describe the published `space_track_tle_2025_v1` Parquet
+dataset unless otherwise noted. Published v1 artifacts are retained without retroactive
+modification.
 
 ## 1. Source and Provenance
 

@@ -200,3 +200,88 @@ confident are we in that conclusion?**
 
 Every major claim should be supported by a reproducible result, not simply an observation that one
 model's reported score is better.
+
+## 7. Research Limitations, Decisions, and Follow-Up Analyses
+
+**Updated:** November 24, 2026  
+**Status:** Living research register
+
+This section preserves methodological limitations, unresolved questions, and possible supplementary
+analyses identified during the orbital-only M0 review.
+
+Items are not automatically commitments to additional experiments. Changes to data eligibility,
+model selection, or evaluation policy require separate justification and review.
+
+### 7.1 Data provenance and quality
+
+| ID | Finding or limitation | Current decision | Follow-up |
+| --- | --- | --- | --- |
+| DQ-01 | TLE epoch is not verified publication or availability time. | Describe forecasting as retrospective and epoch-aligned, not operationally validated. | Investigate availability information if feasible. |
+| DQ-02 | Canonical v1 selects one representative per exact NORAD/epoch key using parse status, checksum status, and source-pair tie-breaking. | Preserve canonical v1 and its documented selection policy. | Add representative-selection regression tests and independent output verification. |
+| DQ-03 | Some source records have missing checksums; canonical selection does not guarantee orbital accuracy. | Do not automatically treat missing checksums as proof of invalidity. | Quantify the influence of checksum status on matched samples. |
+| DQ-04 | The source audit identified 20 angular-range warnings involving exactly 360 degrees. The current exporter accepts those values, but v1 retains historical flags. | Do not filter canonical v1 using `orbital_physical_ok` alone. | Consider a new version if corrected flags become necessary. |
+| DQ-05 | The source audit identified 94 exact-epoch groups with mean-motion disagreement of at least 0.001 rev/day. | Preserve disagreement diagnostics. | Examine whether representative selection materially affects forecasting labels. |
+| DQ-06 | The source audit identified 848,457 consecutive distinct-epoch gaps shorter than one second. | Preserve distinct timestamps in canonical v1. | Investigate near-coincident observations and their effect on sampling. |
+| DQ-07 | NORAD 66549 contains a large discontinuity in recorded orbital estimates, strongly influencing test RMSE. | Retain the record in primary evaluation. | Investigate provenance and surrounding history; report post-hoc sensitivity separately. |
+
+### 7.2 Forecast-pair construction and statistical dependence
+
+| ID | Finding or limitation | Current decision | Follow-up |
+| --- | --- | --- | --- |
+| FP-01 | Input sampling selects at most one eligible observation per NORAD object per UTC hour. | Preserve the current rule. Notebook validation reports zero duplicate hourly input groups. | Test that selected inputs are the earliest eligible source records. |
+| FP-02 | Targets are selected nearest to 24 hours within a 23–25-hour window. | Preserve the matching rule. | Independently verify target selection using source records and representative boundary cases. |
+| FP-03 | The published dataset reports 58,123 excess uses of target keys beyond distinct `(norad_id, target_epoch)` keys. | Allow target reuse under the documented matching procedure. | Account for sample dependence in statistical inference. |
+| FP-04 | Frequently observed objects contribute more samples to aggregate metrics. | Retain pair-weighted evaluation as the initial baseline. | Compare with per-object performance summaries. |
+| FP-05 | Forecast pairs require an eligible future observation, so sample coverage is not uniform across objects or time. | Document the matched-sample population. | Analyze matching coverage and possible selection bias. |
+| FP-06 | Pairs crossing chronological train/validation/test boundaries are excluded. | Preserve chronological separation. | Retain boundary checks and document resulting coverage loss. |
+
+### 7.3 Model evaluation and interpretation
+
+| ID | Finding or limitation | Current decision | Follow-up |
+| --- | --- | --- | --- |
+| EV-01 | XGBoost improves aggregate test MAE, but persistence performs better on median absolute error. | Report both typical and aggregate performance. | Analyze paired error distributions and per-object differences. |
+| EV-02 | Test RMSE is strongly influenced by extreme recorded changes. | Preserve unfiltered test metrics as primary results. | Report sensitivity analyses separately, without post-hoc exclusions becoming official results. |
+| EV-03 | The original 500-round model reaches its boosting limit; the extended model improves validation MAE. | Treat the original and extended models as separate experiments. | Determine final model selection using validation data, not test-driven optimization. |
+| EV-04 | Repeated observations, target reuse, and temporal correlation violate simple independence assumptions. | Do not assume individual pairs are independent statistical replicates. | Consider object-aware or temporally blocked confidence intervals and paired comparisons. |
+| EV-05 | Additional weather and clustering models may have different matching coverage. | Require comparable eligible samples for the primary M0–M5 comparison. | Define a common evaluation population before comparing model variants. |
+| EV-06 | The existing test period has been inspected during exploratory diagnostics. | Transparently record exploratory use of test results. | Avoid repeatedly tuning choices against that period; qualify final generalization claims. |
+
+### 7.4 Supplementary analyses under consideration
+
+These are candidates, not required additions to the current baseline.
+
+| Analysis | Purpose | Priority |
+| --- | --- | --- |
+| Independent nearest-target verification | Establish correctness of matching decisions | High |
+| Canonical representative-selection tests | Verify deterministic source selection | High |
+| Source anomaly and quality-status analysis | Distinguish source inconsistencies from genuine changes | High |
+| Per-object error summaries | Detect performance variation masked by pair-weighted metrics | Medium |
+| Dependence-aware statistical inference | Quantify uncertainty without assuming independent pairs | Medium |
+| Forecast-horizon error breakdown | Determine whether prediction quality depends on actual matching interval | Medium |
+| Quality-filtered sensitivity experiment | Assess justified eligibility policies using separately versioned data | Conditional |
+| Alternative forecast horizons and historical weather windows | Investigate temporal response and feature alignment | Future work |
+
+### 7.5 Reporting principles
+
+For the final paper:
+
+- Separate verified observations from possible explanations.
+- Report original unfiltered results before sensitivity analyses.
+- Distinguish source-record validation from physical orbital correctness.
+- State the population over which forecasting metrics were computed.
+- Record dataset versions, pairing policies, feature definitions, chronological partitions, and
+  model-selection procedures.
+- Avoid describing retrospective epoch-aligned results as proof of real-time forecasting
+  performance.
+- Distinguish statistically significant improvements from practically meaningful ones.
+
+Not every limitation requires a new experiment. Some should be addressed in the Methods or
+Limitations sections, while others justify targeted supplementary analysis.
+
+### 7.6 Decision history
+
+| Date | Decision | Rationale |
+| --- | --- | --- |
+| 2026-11-24 | Preserve canonical TLE v1 and forecast-pair v1 for the current baseline. | No confirmed defect yet justifies changing published experiment inputs. |
+| 2026-11-24 | Keep extreme observations in official M0 evaluation. | Post-hoc exclusion based on test behavior would weaken evaluation validity. |
+| 2026-11-24 | Prioritize pairing verification and source-quality investigation before extensive tuning. | Data validity is more consequential than optimization at the current stage. |
