@@ -246,6 +246,7 @@ model selection, or evaluation policy require separate justification and review.
 | EV-04 | Repeated observations, target reuse, and temporal correlation violate simple independence assumptions. | Do not assume individual pairs are independent statistical replicates. | Consider object-aware or temporally blocked confidence intervals and paired comparisons. |
 | EV-05 | Additional weather and clustering models may have different matching coverage. | Require comparable eligible samples for the primary M0–M5 comparison. | Define a common evaluation population before comparing model variants. |
 | EV-06 | The existing test period has been inspected during exploratory diagnostics. | Transparently record exploratory use of test results. | Avoid repeatedly tuning choices against that period; qualify final generalization claims. |
+| EV-07 | Among 27,476 test-set catalog objects, M0 has lower per-object MAE for 45.52%, while persistence is better for 54.48%. Equal-object average MAE is approximately 0.000565 rev/day for M0 versus 0.001125 for persistence. Restricting to 22,339 objects with at least 20 pairs produces a similar pattern: M0 wins for 46.04% of objects. | Retain pair-weighted metrics as the primary evaluation and report equal-object results as supplementary descriptive analysis. | Quantify the magnitudes of paired wins and losses, then consider dependence-aware confidence intervals. |
 
 ### 7.4 Supplementary analyses under consideration
 
