@@ -96,31 +96,39 @@ The research and implementation plans remain working documents subject to team r
 
 ## Status
 
-**2025 orbital and environmental data preparation complete; forecasting development underway.**
+**Orbital-only and cadence-aware raw-weather forecasting experiments complete; environmental
+clustering integration underway.**
 
 Completed:
 
-- [x] Set up separate Docker Compose/JupyterLab environments for both contributors.
-- [x] Inspect the initial research database structure and data distributions.
+- [x] Establish contributor-specific JupyterLab environments.
 - [x] Export and independently validate the 2025 NASA OMNI2 dataset.
 - [x] Export and independently validate 20,779,601 historical TLE records.
-- [x] Investigate TLE data-quality exceptions, repeated epochs, and temporal coverage.
+- [x] Investigate TLE quality exceptions and temporal coverage.
 - [x] Generate canonical TLE v1 with 17,644,640 satellite/epoch observations.
-- [x] Establish an initial 24-hour target-matching and persistence pilot.
-- [x] Verify both 2025 TLE datasets are readable from the collaborator's JupyterLab container.
+- [x] Establish a reproducible 24-hour forecasting-pair dataset.
+- [x] Implement chronological training, validation, and test partitions.
+- [x] Train and evaluate the orbital-only XGBoost baseline.
+- [x] Audit environmental measurement timing and identify temporal look-ahead.
+- [x] Construct and validate cadence-aware environmental states.
+- [x] Integrate corrected environmental features with all 6,843,349 forecast pairs.
+- [x] Complete the controlled M0–M1 validation comparison.
 
 Next steps:
 
-- [ ] Complete independent canonical dataset verification and regression tests.
-- [ ] Implement versioned forecasting samples and chronological splits.
-- [ ] Train and evaluate an orbital-only forecasting model.
-- [ ] Continue environmental K-Means and Fuzzy C-Means experiments.
-- [ ] Integrate raw and cluster-derived weather features into forecasting.
+- [ ] Complete independent canonical dataset verification.
+- [ ] Publish and verify shared access to the cadence-aware environmental dataset.
+- [ ] Adapt K-Means and Fuzzy C-Means to the corrected environmental representation.
+- [ ] Finalize the clustering-feature export contract.
+- [ ] Evaluate the M2–M5 forecasting configurations.
+- [ ] Conduct the final controlled M0–M5 test comparison.
+- [ ] Complete the supplementary experiment and final report.
 
 **Final report:** December 7, 2026.
 
-See the [2025 Dataset Guide](docs/2025-datasets-guide.md) for access instructions and the [TLE
-Dataset Audit](docs/tle-2025-audit.md) for detailed validation findings.
+See the [2025 Dataset Guide](docs/2025-datasets-guide.md) for dataset locations and the [Analysis
+and Paper Planning Notes](docs/analysis-and-paper-planning-notes.md) for experimental findings and
+methodological decisions.
 
 ## Related Project
 
