@@ -238,11 +238,21 @@ model selection, or evaluation policy require separate justification and review.
 
 ### 7.3 Model evaluation and interpretation
 
+**Model configuration history:** EV-01 and EV-07 through EV-10 document the initial M0 configuration
+with a maximum of 500 boosting rounds. These results are retained as historical experimental
+findings.
+
+The validation-selected M0 configuration permits up to 1,500 rounds, reaches its best iteration at
+1,173, and is the reference model for subsequent experiments. Its updated results are documented in
+EV-11.
+
+Model selection was based on validation MAE, not test performance.
+
 | ID | Finding or limitation | Current decision | Follow-up |
 | --- | --- | --- | --- |
 | EV-01 | On 1,333,191 held-out test pairs, XGBoost M0 reduces aggregate MAE by 55.24% relative to persistence. However, persistence has the lower absolute error on 54.76% of pairs, versus 45.24% for M0. The mean paired absolute-error difference (M0 minus persistence) is -0.00063435 rev/day, while the median is +0.00000426 rev/day. | Report both aggregate improvement and pairwise win proportions. These descriptive findings do not establish statistical significance because forecasting pairs are dependent. | Examine per-object performance, the distribution of paired error reductions, and dependence-aware uncertainty estimates. |
 | EV-02 | Test RMSE is strongly influenced by extreme recorded changes. | Preserve unfiltered test metrics as primary results. | Report sensitivity analyses separately, without post-hoc exclusions becoming official results. |
-| EV-03 | The original 500-round model reaches its boosting limit; the extended model improves validation MAE. | Treat the original and extended models as separate experiments. | Determine final model selection using validation data, not test-driven optimization. |
+| EV-03 | The initial 500-round M0 reached its boosting limit at iteration 499. An extended configuration permitting 1,500 rounds reached its best iteration at 1,173 and improved validation MAE from approximately 0.000381 to 0.000367 rev/day. | Select the extended configuration as the reference M0 based on validation MAE. Retain the initial configuration as a historical experiment. | Use the selected configuration consistently in subsequent M0–M5 comparisons and preserve the test-set exploration limitation. |
 | EV-04 | Repeated observations, target reuse, and temporal correlation violate simple independence assumptions. | Do not assume individual pairs are independent statistical replicates. | Consider object-aware or temporally blocked confidence intervals and paired comparisons. |
 | EV-05 | Additional weather and clustering models may have different matching coverage. | Require comparable eligible samples for the primary M0–M5 comparison. | Define a common evaluation population before comparing model variants. |
 | EV-06 | The existing test period has been inspected during exploratory diagnostics. | Transparently record exploratory use of test results. | Avoid repeatedly tuning choices against that period; qualify final generalization claims. |
@@ -250,6 +260,7 @@ model selection, or evaluation policy require separate justification and review.
 | EV-08 | On the held-out test pairs, M0 wins 45.24% of individual predictions but has an average winning margin of 0.00161657 rev/day, compared with 0.00017722 rev/day when persistence wins. M0's average winning margin is approximately 9.1 times larger. The summed winning and losing margins reconcile with the observed 0.00063435 rev/day MAE reduction. | Interpret M0's aggregate advantage as larger gains on winning predictions outweighing more frequent, smaller losses. Do not infer that all large orbital changes are predicted accurately. | Quantify uncertainty and investigate the distribution of improvements if needed. |
 | EV-09 | An object-cluster bootstrap using 2,000 replicates and 27,476 test-set NORAD objects produced a 95% percentile interval of [0.00059949, 0.00066988] rev/day for the pair-weighted M0 MAE reduction. The observed reduction was 0.00063435 rev/day. | Report this as exploratory object-composition uncertainty. The interval excludes zero, but it holds the fitted model and test period fixed and does not account fully for shared temporal events or future-period variation. | Examine temporal stability descriptively before concluding the M0 evaluation. |
 | EV-10 | The original M0 reduces test MAE relative to persistence in all nine nonoverlapping seven-day blocks beginning November 1, 2025. Relative reductions range from 45.90% to 65.10%. The largest improvement occurs in the block beginning December 20. The pair-weighted block results reconcile with the original overall MAE reduction of 0.00063435 rev/day. | Treat this as descriptive evidence of temporal consistency within the held-out November–December 2025 period. Preserve all unfiltered observations and the original model configuration. | Do not infer performance across future years or operational availability from this single test period. |
+| EV-11 | The validation-selected M0 achieves test MAE of approximately 0.000495 rev/day versus 0.001148 for persistence, a 56.85% reduction. M0 wins 47.50% of individual test pairs and has lower per-object MAE for 51.27% of 27,476 represented catalog objects. The object-cluster bootstrap 95% percentile interval for absolute MAE reduction is [0.00061755, 0.00068878] rev/day. MAE reduction remains positive in all nine seven-day test blocks, ranging from 47.98% to 66.55%. | Adopt the validation-selected 1,500-round-maximum configuration as the M0 reference. Preserve the original 500-round results as historical findings. Treat bootstrap and temporal results as descriptive robustness analyses, not proof of operational generalization. | Use the selected M0 configuration for controlled comparisons with environmental and clustering-enhanced models, subject to a common evaluation population and defensible weather-alignment policy. |
 
 ### 7.4 Supplementary analyses under consideration
 
