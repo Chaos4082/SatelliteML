@@ -222,7 +222,7 @@ model selection, or evaluation policy require separate justification and review.
 | DQ-04 | The source audit identified 20 angular-range warnings involving exactly 360 degrees. The current exporter accepts those values, but v1 retains historical flags. | Do not filter canonical v1 using `orbital_physical_ok` alone. | Consider a new version if corrected flags become necessary. |
 | DQ-05 | The source audit identified 94 exact-epoch groups with mean-motion disagreement of at least 0.001 rev/day. | Preserve disagreement diagnostics. | Examine whether representative selection materially affects forecasting labels. |
 | DQ-06 | The source audit identified 848,457 consecutive distinct-epoch gaps shorter than one second. | Preserve distinct timestamps in canonical v1. | Investigate near-coincident observations and their effect on sampling. |
-| DQ-07 | NORAD 66549 contains a large discontinuity in recorded orbital estimates, strongly influencing test RMSE. | Retain the record in primary evaluation. | Investigate provenance and surrounding history; report post-hoc sensitivity separately. |
+| DQ-07 | NORAD 66549 contains a large discontinuity in recorded orbital estimates, strongly influencing test RMSE. The anomalous December 11 observation was traced to source pair 19317992. Exactly one original source record exists at that NORAD/epoch key, so canonical representative selection did not create the discrepancy. | Retain the observation in the primary evaluation. Its checksum and parsing checks pass, but orbital consistency remains unresolved. | Investigate possible source-catalog or object-association explanations. Report post-hoc sensitivity separately. |
 
 ### 7.2 Forecast-pair construction and statistical dependence
 
