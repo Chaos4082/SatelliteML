@@ -1,7 +1,7 @@
 # SatelliteML — Research Plan
 
 **Status:** Draft — revised for team review  
-**Last updated:** November 11, 2026  
+**Last updated:** November 24, 2026  
 **Project:** Evaluating the Impact of Space Weather and Unsupervised Clustering on Satellite Mean
 Motion Prediction Using XGBoost
 
@@ -72,6 +72,39 @@ collected observations may provide a later evaluation period. These roles will d
 coverage and data quality.
 
 ## 3. Main Experimental Methodology
+
+### Established experimental configuration — November 24, 2026
+
+The primary experiments use historical orbital and environmental observations from calendar year
+2025.
+
+The supervised prediction target is the change in TLE-derived mean motion over an approximately
+24-hour horizon, with a target-matching tolerance of plus or minus one hour.
+
+The chronological evaluation partitions are:
+
+| Partition | Dates (UTC) |
+| --- | --- |
+| Training | January–August 2025 |
+| Validation | September–October 2025 |
+| Test | November–December 2025 |
+
+The reference orbital forecasting population contains 6,843,349 pairs.
+
+The environmental representation uses completed nominal measurement intervals rather than uniform
+preceding-hour source-row selection.
+
+The reference environmental dataset is `weather_states_2025_v2`, and the corresponding integrated
+forecasting dataset is `forecast_weather_2025_v2`.
+
+All subsequent M1–M5 configurations use this common environmental representation.
+
+Environmental clustering operates on unique hourly states, independently of satellite replication.
+
+Historical raw-weather and full-year clustering experiments are retained as exploratory
+methodological comparisons.
+
+The original six-model XGBoost ablation design remains unchanged.
 
 ### 3.1 Orbital Forecasting
 
@@ -201,20 +234,27 @@ The following principles will apply to the experiments:
 
 - **Chronological separation:** Training, validation, and testing will respect observation time.
   Forecast targets must not leak into earlier partitions.
-- **Availability-aware inputs:** Predictors must not contain information published or observed after
-  the forecast origin.
+- **Availability-aware inputs:** Predictors must not knowingly contain measurements whose nominal
+  measurement intervals extend beyond the forecast origin. Historical operational publication
+  availability remains unverified, so the experiments constitute retrospective epoch-aligned
+  forecasting rather than demonstrated real-time prediction.
 - **Distinct orbital solutions:** Repeated fused snapshots of the same GP solution will not be
   treated as independent forecasting samples.
 - **Independent weather observations:** Clustering will operate on environmental records, not
   duplicated satellite-weather combinations.
-- **Training-only preprocessing:** Imputation, scaling, clustering, and hyperparameter selection
-  must not use the final test period.
+- **Training-only fitting:** Imputation, scaling, and clustering models must be fitted exclusively
+  on training observations. Validation data may inform configuration selection. No additional
+  test-period information may be used to select model configurations.
 - **Versioned derived features:** Cluster assignments and membership coefficients must be associated
   with the clustering model and dataset version that produced them.
 - **Comparable experiments:** All XGBoost configurations will use equivalent samples and evaluation
   rules.
 - **Documented provenance:** We will record source datasets, selected timestamps, missingness,
   preprocessing, and known limitations.
+- **Prior evaluation-period exposure:** The November–December 2025 period has already been examined
+  during orbital-only baseline evaluation and full-year exploratory environmental clustering.
+  Subsequent configurations will be frozen before final test evaluation, and this prior exposure
+  will be disclosed when reporting generalization results.
 
 Primary forecasting metrics will be MAE and RMSE, with improvements measured against persistence and
 orbital-only baselines.

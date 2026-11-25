@@ -91,6 +91,10 @@ Large datasets, local workspaces, and database credentials remain outside Git.
   dataset, and initial K-Means/FCM deliverables for the clustering workstream.
 - [GitHub Development Guide](docs/github-workflow.md) — First-time GitHub setup, SSH authentication,
   development branches, and pull requests for JupyterLab contributors.
+- [Clustering Integration Review](docs/clustering-integration-review.md) — Required methodological
+  changes and recommendations for integrating environmental clustering into forecasting.
+- [Analysis and Paper Planning Notes](docs/analysis-and-paper-planning-notes.md) — Experimental
+  findings, methodological decisions, research limitations, and remaining analyses.
 
 The research and implementation plans remain working documents subject to team review and revision.
 
@@ -113,11 +117,12 @@ Completed:
 - [x] Construct and validate cadence-aware environmental states.
 - [x] Integrate corrected environmental features with all 6,843,349 forecast pairs.
 - [x] Complete the controlled M0–M1 validation comparison.
+- [x] Publish the cadence-aware environmental dataset and verify access from both contributors'
+  JupyterLab environments.
 
 Next steps:
 
 - [ ] Complete independent canonical dataset verification.
-- [ ] Publish and verify shared access to the cadence-aware environmental dataset.
 - [ ] Adapt K-Means and Fuzzy C-Means to the corrected environmental representation.
 - [ ] Finalize the clustering-feature export contract.
 - [ ] Evaluate the M2–M5 forecasting configurations.

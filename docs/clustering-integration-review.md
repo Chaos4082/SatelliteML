@@ -71,15 +71,18 @@ Our timing audit identified nominal future measurement information in approximat
 - 91.25% of training forecast pairs.
 - 90.68% of validation forecast pairs.
 
-A revised environmental-state dataset has subsequently been constructed and validated to address
+A revised environmental-state dataset has been constructed and independently validated to address
 this issue.
+
+The corrected representation preserves all 6,843,349 orbital forecasting pairs while eliminating the
+identified nominal measurement-time violations.
 
 ### Requested change
 
 Use `weather_states_2025_v2` as the environmental input for the forecasting-compatible clustering
 experiments.
 
-The proposed shared location is:
+The dataset is available at:
 
 ```text
 /lab/datasets/environmental/weather_states_2025_v2/
@@ -87,10 +90,28 @@ The proposed shared location is:
 └── manifest.json
 ```
 
-This location will be available after the dataset has been published to shared storage and access
-has been verified.
+**Availability:** Published and verified on November 24, 2026.
 
-The revised dataset applies the following alignment policy:
+Both contributors' JupyterLab environments have successfully:
+
+- Read the Parquet file and manifest.
+- Verified the exact Parquet SHA-256 fingerprint.
+- Loaded all 8,760 environmental states.
+- Confirmed unique environmental-state identifiers.
+- Confirmed the expected chronological partition counts.
+
+The shared dataset directory is mounted read-only in both environments. Write access to Dominic's
+personal results, models, and workspace directories has also been verified.
+
+No additional permissions, dataset transfers, or environmental preprocessing are required to begin
+the revised clustering experiments.
+
+### Revised alignment policy
+
+The revised dataset applies the `completed_intervals_v2` alignment policy.
+
+Each environmental state corresponds to a UTC hour boundary and represents measurements whose
+nominal measurement intervals have been completed by that boundary.
 
 | Environmental features | Measurement selection |
 | --- | --- |
@@ -101,19 +122,76 @@ The revised dataset applies the following alignment policy:
 The dataset retains all 8,760 hourly environmental states, including states containing missing
 measurements.
 
-The expected Parquet SHA-256 fingerprint is:
+Each environmental state has a unique `weather_state_id`, which replaces the original
+`weather_row_id` as the primary clustering integration key.
 
-```text
-897453ac75f2cc7aa8f96bbb46418a951477019d6d8bdc47fcfa0f9e841b22ae
+Source-row identifiers and measurement interval information remain available for provenance.
+
+### Verify dataset access
+
+The following code can be used at the beginning of the revised clustering notebook:
+
+```python
+import hashlib
+import json
+from pathlib import Path
+
+import pyarrow.parquet as pq
+
+dataset = Path(
+    "/lab/datasets/environmental/weather_states_2025_v2"
+)
+
+parquet = dataset / "observations.parquet"
+
+manifest = json.loads(
+    (dataset / "manifest.json").read_text()
+)
+
+expected_sha256 = (
+    "897453ac75f2cc7aa8f96bbb46418a951"
+    "477019d6d8bdc47fcfa0f9e841b22ae"
+)
+
+actual_sha256 = hashlib.sha256(
+    parquet.read_bytes()
+).hexdigest()
+
+assert actual_sha256 == expected_sha256
+assert actual_sha256 == manifest["parquet_sha256"]
+
+assert (
+    manifest["alignment_policy"]
+    == "completed_intervals_v2"
+)
+
+states = pq.ParquetFile(parquet).read(
+    use_threads=False
+).to_pandas(
+    use_threads=False
+)
+
+assert len(states) == 8760
+assert states["weather_state_id"].is_unique
+assert states["state_time_utc"].is_unique
+
+assert states.groupby("split").size().to_dict() == {
+    "train": 5832,
+    "validation": 1464,
+    "test": 1464,
+}
+
+print("Environmental dataset verified.")
+
+display(states.groupby("split").size())
 ```
 
-The manifest identifies the alignment policy as `completed_intervals_v2`.
-
-There is no need to independently reconstruct the environmental alignment. Both workstreams should
+There is no need to independently reconstruct the environmental alignment. Both workstreams will
 consume the same validated dataset.
 
 The revised alignment addresses identifiable nominal measurement-time look-ahead. Historical
-operational publication times remain unknown.
+operational publication times remain unknown, so the resulting forecasting experiments remain
+retrospective and epoch-aligned.
 
 ## 4. Enforce Chronological Separation
 
@@ -639,8 +717,34 @@ The manifest should record:
 Existing experiment outputs should not be silently overwritten when configurations change. A new run
 identifier or dataset version can distinguish subsequent experiments.
 
-Because our `/lab/results` and `/lab/models` directories are contributor-specific, we will also need
-to coordinate transferring the completed artifacts into the forecasting environment.
+### Artifact handoff
+
+The contributors have separate writable results and model directories. However, Dominic's host
+directories are nested within the directories mounted into Adrien's forecasting environment.
+
+Consequently, the expected artifact locations are:
+
+| Artifact | Dominic's container | Adrien's container |
+| --- | --- | --- |
+| Clustering dataset | `/lab/results/weather-clustering/completed_intervals_v2/` | `/lab/results/dominic/weather-clustering/completed_intervals_v2/` |
+| Fitted models | `/lab/models/weather-clustering/completed_intervals_v2/` | `/lab/models/dominic/weather-clustering/completed_intervals_v2/` |
+
+The current Docker mount configuration supports this directory arrangement.
+
+Once the clustering experiment is complete:
+
+1. Save the clustering Parquet file and manifest in the versioned results directory.
+2. Save the fitted preprocessing and model artifacts in the versioned models directory.
+3. Commit and push the notebook and relevant source code to GitHub.
+4. Notify Adrien of the completed run identifier and artifact locations.
+5. Verify that the forecasting environment can read the exported artifacts.
+
+A separate manual file transfer should not be necessary if the generated files have suitable
+ownership and permissions.
+
+Do not commit generated datasets or serialized model artifacts to GitHub.
+
+The forecasting workstream will consume and validate the clustering outputs without modifying them.
 
 ## 12. Refine Diagnostic Visualizations
 
@@ -718,32 +822,52 @@ time rather than relying exclusively on dominant-cluster assignments.
 
 ## 13. Integration Acceptance Criteria
 
+### Infrastructure readiness
+
+The following prerequisites were verified on November 24, 2026:
+
+- [x] Corrected environmental dataset published to shared storage.
+- [x] Dataset mounted read-only in both contributors' environments.
+- [x] Dataset fingerprint verified from both environments.
+- [x] Expected environmental-state counts and partition sizes verified.
+- [x] Dominic's results, models, and workspace directories are writable.
+
+### Revised clustering experiment
+
 Before the revised clustering output is incorporated into the forecasting pipeline, we should verify
 the following:
 
-- [ ] The corrected environmental dataset fingerprint matches the expected value.
+- [ ] The clustering notebook verifies the environmental dataset fingerprint.
 - [ ] All eight agreed environmental features are explicitly selected.
 - [ ] Preprocessing is fitted exclusively on eligible training states.
 - [ ] K-Means is fitted exclusively on training states.
 - [ ] FCM is fitted exclusively on training states.
 - [ ] Candidate evaluations use consistent preprocessing and configuration settings.
 - [ ] Selected cluster counts are documented and justified.
-- [ ] No test-period observations or results influence model selection.
+- [ ] Clustering convergence and initialization settings are documented.
+- [ ] No additional test-period information is used for model selection.
 - [ ] Validation and test features are generated using frozen training-fitted models.
 - [ ] The clustering export contains exactly 8,760 unique environmental-state identifiers.
 - [ ] Chronological partitions and timestamps are preserved.
+- [ ] Eligible K-Means assignments correspond to valid cluster identifiers.
+- [ ] Eligible FCM membership coefficients are finite and between zero and one.
 - [ ] All eligible FCM membership vectors sum to approximately one.
 - [ ] Missing cluster features are represented explicitly.
 - [ ] Fitted preprocessing and clustering artifacts are retained.
 - [ ] The experiment manifest documents the dataset, configuration, and output provenance.
-- [ ] The completed clustering export is accessible to the forecasting workstream.
+- [ ] The completed clustering export is readable from the forecasting environment.
+- [ ] The revised notebook and source code are committed to GitHub.
+
+The original full-year clustering pilot remains exploratory evidence. Its prior exposure to the
+test-period environmental distribution will be acknowledged in the final report.
 
 ## 14. Proposed Implementation Order
 
 To minimize duplicated work and keep the remaining project schedule manageable, I suggest the
 following sequence:
 
-1. Verify access to the corrected environmental-state dataset.
+1. Load the shared environmental-state dataset and verify its fingerprint within the revised
+   notebook.
 2. Create the revised clustering notebook while preserving the original exploratory notebook.
 3. Establish the common training-only preprocessing pipeline.
 4. Repeat the existing K-Means and FCM candidate evaluations.

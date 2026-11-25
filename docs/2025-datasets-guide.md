@@ -1,34 +1,45 @@
 # SatelliteML — 2025 Dataset Guide
 
 **For:** SatelliteML contributors  
-**Updated:** November 21, 2026  
-**Status:** Validated historical datasets available; forecasting preprocessing in development
+**Updated:** November 24, 2026  
+**Status:** Historical datasets and forecasting samples available; clustering integration underway
 
 ## 1. Project Status
 
 SatelliteML investigates whether space-weather measurements improve predictions of future satellite
 mean motion, and whether environmental clustering adds useful predictive information.
 
-We have completed the initial ingestion and validation of two historical datasets covering calendar
-year 2025.
+The project has completed historical data ingestion, orbital canonicalization, forecasting-pair
+construction, and the initial orbital-only and raw-weather XGBoost experiments.
 
 | Dataset | Rows | Purpose |
 | --- | ---: | --- |
-| NASA OMNI2 hourly weather | 8,760 | Environmental clustering and space-weather features |
-| Space-Track TLE source | 20,779,601 | Complete historical orbital-element archive |
-| Canonical TLE v1 | 17,644,640 | One representative per satellite and exact epoch |
+| `omni2_2025_v1` | 8,760 | Original NASA OMNI2 environmental observations |
+| `space_track_tle_2025_v1` | 20,779,601 | Complete historical orbital-element archive |
+| `space_track_tle_2025_canonical_v1` | 17,644,640 | One representative per satellite and exact epoch |
+| `forecast_pairs_2025_v1` | 6,843,349 | Authoritative orbital forecasting population |
+| `forecast_weather_2025_v1` | 6,843,349 | Historical preceding-hour weather alignment |
+| `weather_states_2025_v2` | 8,760 | Corrected cadence-aware environmental states |
+| `forecast_weather_2025_v2` | 6,843,349 | Reference weather-enhanced forecasting dataset |
 
 The orbital archive contains 31,711 distinct NORAD catalog IDs.
 
-The source TLE dataset passed an independent integrity audit. Canonical v1 was generated
-successfully and passed its internal row-count and source-collision checks; independent output
-verification remains pending.
+The original TLE dataset passed an independent integrity audit. Canonical v1 passed its internal
+consistency checks, while comprehensive independent canonical verification remains pending.
 
-**Current development milestone:** Construct reproducible forecasting samples, establish
-chronological evaluation splits, and train an orbital-only baseline before integrating space-weather
-features.
+The forecasting-pair dataset has undergone additional integrity and source-record checks.
 
-The datasets themselves are not stored in GitHub.
+The revised weather-enhanced forecasting dataset preserves all original forecast pairs and removes
+the identified nominal environmental measurement-time violations.
+
+**Current development milestone:** Adapt K-Means and Fuzzy C-Means to the corrected environmental
+representation, then evaluate their incremental predictive value through the M0–M5 forecasting
+comparison.
+
+The corrected environmental-state dataset is available from both contributors' JupyterLab
+environments.
+
+The datasets and serialized model artifacts are not stored in GitHub.
 
 ## 2. Accessing the Environment
 
@@ -50,8 +61,26 @@ The important mounted directories are:
 | `/lab/results` | Personal experiment results |
 | `/lab/models` | Personal saved models |
 
-The `/lab/results` directories are **not shared between contributors**. The host mounts different
-results directories into the two JupyterLab containers.
+Both contributors mount the same host dataset directory at `/lab/datasets`, with read-only access.
+
+The results, models, and workspace mounts are contributor-specific.
+
+Dominic's results and models directories are nested within the corresponding directories mounted
+into Adrien's environment. Subject to filesystem permissions, this allows Adrien to consume
+Dominic's completed experimental outputs directly.
+
+| Dominic's container | Corresponding path in Adrien's container |
+| --- | --- |
+| `/lab/results/` | `/lab/results/dominic/` |
+| `/lab/models/` | `/lab/models/dominic/` |
+
+This arrangement should not be interpreted as a general bidirectional shared workspace.
+
+Keep original and published datasets unchanged. Write new experimental outputs to the appropriate
+personal results or models directory.
+
+Shared environmental-state access and Dominic's output directory permissions were verified on
+November 24, 2026.
 
 For Git setup, use [GitHub Development Guide](github-workflow.md).
 
@@ -171,6 +200,200 @@ which TLE was published first or which orbital solution is most accurate.
 Use the original dataset when investigating source-level differences, checksums, or multiple TLEs at
 the same epoch.
 
+### Cadence-aware environmental states
+
+**Version:** `weather_states_2025_v2`
+
+**Shared Parquet:**
+
+```text
+/lab/datasets/environmental/weather_states_2025_v2/observations.parquet
+```
+
+**Shared manifest:**
+
+```text
+/lab/datasets/environmental/weather_states_2025_v2/manifest.json
+```
+
+**Availability:** Verified from both contributors' JupyterLab environments on November 24, 2026.
+
+**Alignment policy:** `completed_intervals_v2`
+
+**Parquet SHA-256:**
+
+```text
+897453ac75f2cc7aa8f96bbb46418a951477019d6d8bdc47fcfa0f9e841b22ae
+```
+
+This dataset contains 8,760 derived hourly environmental states.
+
+Each state represents measurements selected according to completed nominal measurement intervals:
+
+| Feature group | Source measurement |
+| --- | --- |
+| Hourly environmental measurements | Previous completed UTC hourly interval |
+| Kp and ap | Latest completed three-hour interval |
+| F10.7 | Previous UTC calendar day's measurement |
+
+The dataset retains the eight original environmental predictors and includes:
+
+| Column | Purpose |
+| --- | --- |
+| `weather_state_id` | Unique derived environmental-state identifier |
+| `state_time_utc` | UTC hour boundary represented by the state |
+| `split` | Chronological partition |
+| `hourly_interval_start_utc` | Beginning of the selected hourly interval |
+| `hourly_interval_end_utc` | End of the selected hourly interval |
+| `geomagnetic_interval_start_utc` | Beginning of the selected three-hour interval |
+| `geomagnetic_interval_end_utc` | End of the selected three-hour interval |
+| `f107_source_day_utc` | Source date of the selected solar flux measurement |
+| `f107_nominal_measurement_utc` | Nominal measurement timestamp |
+| `hourly_source_row_id` | Original OMNI2 hourly source identity |
+| `geomagnetic_source_row_id` | Original OMNI2 geomagnetic source identity |
+| `f107_source_row_id` | Original OMNI2 solar flux source identity |
+| `missing_feature_count` | Number of missing environmental predictors |
+
+Coverage:
+
+| Partition | States | Complete | Partially missing | Entirely missing |
+| --- | ---: | ---: | ---: | ---: |
+| Training | 5,832 | 5,755 | 76 | 1 |
+| Validation | 1,464 | 1,451 | 13 | 0 |
+| Test | 1,464 | 1,457 | 7 | 0 |
+| Total | 8,760 | 8,663 | 96 | 1 |
+
+**Recommendation:** Use this dataset for all subsequent forecasting-compatible environmental
+clustering and raw-weather experiments.
+
+The original OMNI2 dataset remains appropriate for historical exploratory analysis.
+
+See [Clustering Integration Review](clustering-integration-review.md) for preprocessing, clustering,
+and export requirements.
+
+### Original forecasting-pair dataset
+
+**Version:** `forecast_pairs_2025_v1`
+
+**Location in Adrien's environment:**
+
+```text
+/lab/results/forecasting/forecast_pairs_2025_v1/
+```
+
+The directory contains twelve monthly Parquet files and a manifest.
+
+**Generator:** `scripts/build_forecast_pairs.py`
+
+The dataset contains 6,843,349 input/target pairs constructed from canonical TLE observations.
+
+Forecast-pair construction:
+
+- Select the first eligible TLE per satellite and UTC hour.
+- Search for a future eligible TLE between 23 and 25 hours later.
+- Select the target nearest to the intended 24-hour forecast horizon.
+- Resolve matching ties deterministically.
+- Require input and target observations to remain within the same chronological partition.
+
+The supervised target is `delta_mean_motion`, the difference between target and input mean motion in
+revolutions per day.
+
+The four orbital predictors are:
+
+- `mean_motion_rev_day`
+- `eccentricity`
+- `inclination_deg`
+- `bstar`
+
+Forecast-pair counts:
+
+| Partition | Dates (UTC) | Pairs |
+| --- | --- | ---: |
+| Training | January–August 2025 | 4,363,111 |
+| Validation | September–October 2025 | 1,147,047 |
+| Test | November–December 2025 | 1,333,191 |
+| Total | Calendar year 2025 | 6,843,349 |
+
+This is the authoritative orbital forecasting population for M0–M5.
+
+### Historical weather-enhanced forecasting dataset
+
+**Version:** `forecast_weather_2025_v1`
+
+**Location in Adrien's environment:**
+
+```text
+/lab/results/forecasting/forecast_weather_2025_v1.parquet
+```
+
+This dataset preserves the original forecast pairs and adds environmental measurements using the
+historical preceding-hour alignment policy.
+
+Subsequent investigation identified nominal future measurement information in the selected Kp, ap,
+and F10.7 values.
+
+This dataset is retained for reproducing the historical M1 experiment. It is not the reference
+environmental representation for subsequent forecasting experiments.
+
+### Revised weather-enhanced forecasting dataset
+
+**Version:** `forecast_weather_2025_v2`
+
+**Location in Adrien's environment:**
+
+```text
+/lab/results/forecasting/forecast_weather_2025_v2/
+├── part_01.parquet
+├── ...
+├── part_12.parquet
+└── manifest.json
+```
+
+**Generator:** `Notebooks/03_xgboost_weather_comparison.ipynb`
+
+**Manifest SHA-256:**
+
+```text
+ecfde049fb3d7bb7c8b1dd8eda80d008aa11e82ba140b10b07110c3e239a5986
+```
+
+The dataset contains 6,843,349 forecast pairs and 33 columns.
+
+All thirteen original orbital forecasting columns are preserved exactly. Each forecasting pair
+references a cadence-aware environmental state selected using its UTC input hour.
+
+The eight environmental predictors use the `weather_` column prefix.
+
+Important integration fields include:
+
+- `weather_state_id`
+- `weather_state_time_utc`
+- `weather_missing_feature_count`
+
+Coverage:
+
+| Partition | Complete weather | Partially missing | Entirely missing |
+| --- | ---: | ---: | ---: |
+| Training | 4,312,897 | 50,198 | 16 |
+| Validation | 1,140,033 | 7,014 | 0 |
+| Test | 1,327,224 | 5,967 | 0 |
+
+All dataset integrity checks passed, including:
+
+- Exact preservation of original forecast rows.
+- Zero unmatched environmental states.
+- Zero chronological partition mismatches.
+- Zero incorrect state timestamps.
+- Zero identified nominal future-measurement violations.
+- Zero environmental-state value mismatches.
+
+Both initial publication and subsequent reuse verification succeeded.
+
+This dataset is the reference input for all subsequent weather-enhanced forecasting models.
+Clustering features will be joined using `weather_state_id`.
+
+Dominic does not require access to the full forecasting dataset to conduct environmental clustering.
+
 ## 4. Verify Dataset Access
 
 Run this in a JupyterLab notebook:
@@ -182,6 +405,13 @@ import pyarrow.parquet as pq
 datasets = {
     "OMNI2": (
         Path("/lab/datasets/environmental/omni2_2025_v1"),
+        8_760,
+    ),
+    "Cadence-aware environmental states": (
+        Path(
+            "/lab/datasets/environmental/"
+            "weather_states_2025_v2"
+        ),
         8_760,
     ),
     "TLE source": (
@@ -212,6 +442,15 @@ for name, (directory, expected_rows) in datasets.items():
 
 If a dataset is missing or inaccessible, ask the host administrator to verify its shared mount and
 permissions. Do not attempt to regenerate or overwrite the original data.
+
+These checks establish readability and expected Parquet row counts.
+
+For the cadence-aware environmental dataset, the clustering notebook should additionally verify the
+exact SHA-256 fingerprint, alignment policy, unique state identifiers, and chronological partition
+counts.
+
+A complete verification example is provided in [Clustering Integration
+Review](clustering-integration-review.md).
 
 ## 5. Explore Satellite Orbital History
 
@@ -334,32 +573,66 @@ The persistence baseline predicts that mean motion remains unchanged.
 
 These are **exploratory pilot results**, not independently evaluated final-model results.
 
-The next forecasting implementation will produce versioned training samples, enforce chronological
-evaluation boundaries, and train an orbital-only model. Environmental features will be added
-afterward using the same evaluation population.
+### Subsequent full-year experiments
+
+The full-year orbital forecasting population has now been constructed and evaluated.
+
+The validation-selected orbital-only XGBoost configuration achieved a validation MAE of
+approximately 0.00036710 rev/day.
+
+Subsequent controlled raw-weather experiments produced:
+
+| Configuration | Validation MAE (rev/day) |
+| --- | ---: |
+| Persistence | 0.000832 |
+| M0: Orbital only | 0.00036710 |
+| M1 v1: Historical weather alignment | 0.00042104 |
+| M1 v2: Cadence-aware weather alignment | 0.00038437 |
+
+Correcting environmental measurement timing reduced M1 validation MAE by 8.71% relative to the
+historical configuration.
+
+However, the corrected weather-enhanced model remains 4.70% worse than the orbital-only baseline.
+
+Environmental clustering will investigate whether alternative representations of the same
+environmental conditions provide useful additional predictive information.
+
+See the [Analysis and Paper Planning Notes](analysis-and-paper-planning-notes.md) and
+`Notebooks/03_xgboost_weather_comparison.ipynb` for the complete experimental context.
 
 ## 8. Working with OMNI2 and TLE Together
 
 The 2025 orbital and environmental datasets cover overlapping calendar periods, making retrospective
 time-aligned analysis possible.
 
-For exploratory comparisons:
+The reference environmental alignment policy is `completed_intervals_v2`.
 
-- Match records using UTC timestamps.
-- Keep orbital epochs and weather observation times as separate fields.
-- Record the age of the weather measurement used.
-- Preserve missing weather values rather than silently replacing them with zero.
-- Remember that Kp, ap, and F10.7 have different underlying measurement cadences.
-- Do not use weather observations later than the orbital input epoch as predictors.
+For subsequent forecasting experiments:
+
+- Use `forecast_pairs_2025_v1` as the authoritative orbital prediction population.
+- Use `weather_states_2025_v2` as the authoritative derived environmental representation.
+- Use `forecast_weather_2025_v2` for the integrated forecasting population.
+- Match environmental states to forecasting origins using UTC input-hour boundaries.
+- Join clustering features using `weather_state_id`.
+- Preserve source-row identities and measurement interval provenance.
+- Preserve missing raw-weather predictors.
+- Fit environmental preprocessing and clustering models using training states only.
+- Generate subsequent cluster features using frozen fitted transformations and centers.
+- Do not exclude different sets of forecast pairs for different model configurations.
+
+Clustering should operate on unique environmental states rather than millions of duplicated
+environmental measurements associated with individual satellites.
+
+The original preceding-hour weather representation is retained only for historical comparisons.
 
 **Important limitation:** Neither TLE epoch timestamps nor historical OMNI2 measurement timestamps
 establish when their data became operationally available.
 
-Time-aligned analyses should therefore be described as retrospective, not demonstrated real-time
-forecasting.
+The corrected alignment eliminates identified nominal measurement-time look-ahead, but does not
+establish historical operational availability.
 
-Clustering must be fitted only using its designated training period, and cluster-derived features
-should remain separate from the original environmental dataset.
+The experiments should therefore be described as retrospective epoch-aligned forecasting, not
+demonstrated real-time operational forecasting.
 
 ## 9. Suggested Exploratory Tasks
 
