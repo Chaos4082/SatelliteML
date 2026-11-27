@@ -238,15 +238,14 @@ model selection, or evaluation policy require separate justification and review.
 
 ### 7.3 Model evaluation and interpretation
 
-**Model configuration history:** EV-01 and EV-07 through EV-10 document the initial M0 configuration
-with a maximum of 500 boosting rounds. These results are retained as historical experimental
-findings.
+**Model configuration history.** EV-01 and EV-07 through EV-10 document the initial 500-round M0
+experiment. EV-11 documents the subsequent M0 configuration, which selected iteration 1,173 under a
+1,500-round ceiling.
 
-The validation-selected M0 configuration permits up to 1,500 rounds, reaches its best iteration at
-1,173, and is the reference model for subsequent experiments. Its updated results are documented in
-EV-11.
-
-Model selection was based on validation MAE, not test performance.
+The final M0–M5 comparison used 100 rounds of early-stopping patience. M1–M5 stopped below the
+original 1,500-round ceiling. M0 was refit with a 3,000-round ceiling, stopped after 1,587 rounds,
+and selected zero-based iteration 1,486. Validation MAE determined the boosting iteration used for
+each model's test predictions.
 
 | ID | Finding or limitation | Current decision | Follow-up |
 | --- | --- | --- | --- |
@@ -268,6 +267,25 @@ Model selection was based on validation MAE, not test performance.
 | EV-16 | M1 v2 outperforms M1 v1 in all nine weekly validation blocks, but M0 outperforms M1 v2 in all nine blocks. M1 v2 improves upon M0 for 40.22% of forecast pairs and 28.68% of validation satellites. | Report aggregate, paired, satellite-level, and temporal results together. Treat temporal consistency as descriptive rather than evidence of independent weekly replicates. | Extend comparable diagnostics to all final forecasting configurations. |
 | EV-17 | The original environmental clustering pilot fits preprocessing and cluster centers using observations from the complete 2025 dataset. Candidate evaluation and final fitting also differ in some preprocessing and initialization settings. | Preserve the original clustering notebook as exploratory evidence. Require a revised training-only clustering experiment with consistent preprocessing and documented configuration selection. | Validate revised clustering artifacts before incorporating them into supervised forecasting. |
 | EV-18 | Both the orbital-only baseline investigation and original environmental clustering pilot involve prior exposure to the November–December evaluation period. | Describe the final test period as a fixed chronological evaluation partition with prior exploratory exposure, rather than an entirely untouched holdout. | Freeze subsequent model configurations before final test evaluation and disclose prior exposure in the manuscript. |
+
+#### Final comparison with frozen models
+
+The final comparison used 1,333,191 common November–December 2025 forecast pairs covering 27,476
+catalog objects. Orbital-only XGBoost (M0) had the lowest pair-weighted MAE and reduced MAE by
+57.09% relative to persistence. The reduction was 52.07% when each catalog object received equal
+weight.
+
+Adding K-means features to the raw-weather model reduced pair-weighted MAE by 1.10% (M4 vs. M1).
+Adding fuzzy C-means memberships reduced it by 0.60% (M5 vs. M1). Both gains survived omitting any
+single test block and were smaller under equal-object weighting, at 0.59% and 0.21%, respectively.
+M4 and M5 still had 3.07% and 3.58% higher pair-weighted MAE than M0.
+
+These are descriptive results for a fixed retrospective test period with prior exploratory exposure.
+The weekly and object-weighted checks describe stability within that period. Operational
+availability and performance across other periods remain open questions.
+
+[Reproducible final
+comparison](https://github.com/adrienabbey/SatelliteML/blob/276b2309e92315b72257e9a7dbb550c311d5d87b/Notebooks/05_xgboost_clustering_comparison.ipynb)
 
 ### 7.4 Supplementary analyses under consideration
 

@@ -100,8 +100,12 @@ The research and implementation plans remain working documents subject to team r
 
 ## Status
 
-**Orbital-only and cadence-aware raw-weather forecasting experiments complete; environmental
-clustering integration underway.**
+**The controlled M0–M5 forecasting comparison is complete.** Orbital-only XGBoost had the lowest
+test MAE. K-means and fuzzy C-means features modestly improved the raw-weather model on the
+November–December 2025 test partition.
+
+See the [final comparison notebook](Notebooks/05_xgboost_clustering_comparison.ipynb) for the test
+results and sensitivity checks.
 
 Completed:
 
@@ -119,14 +123,14 @@ Completed:
 - [x] Complete the controlled M0–M1 validation comparison.
 - [x] Publish the cadence-aware environmental dataset and verify access from both contributors'
   JupyterLab environments.
+- [x] Adapt K-Means and Fuzzy C-Means to the corrected environmental representation.
+- [x] Finalize the clustering-feature export contract.
+- [x] Evaluate the M2–M5 forecasting configurations.
+- [x] Conduct the final controlled M0–M5 test comparison.
 
 Next steps:
 
 - [ ] Complete independent canonical dataset verification.
-- [ ] Adapt K-Means and Fuzzy C-Means to the corrected environmental representation.
-- [ ] Finalize the clustering-feature export contract.
-- [ ] Evaluate the M2–M5 forecasting configurations.
-- [ ] Conduct the final controlled M0–M5 test comparison.
 - [ ] Complete the supplementary experiment and final report.
 
 **Final report:** December 7, 2026.
