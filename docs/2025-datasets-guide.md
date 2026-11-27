@@ -22,7 +22,8 @@ alignment, training-only clustering, and the final M0–M5 XGBoost comparison.
 | `forecast_weather_2025_v1` | 6,843,349 | Historical preceding-hour weather alignment |
 | `weather_states_2025_v2` | 8,760 | Corrected cadence-aware environmental states |
 | `forecast_weather_2025_v2` | 6,843,349 | Reference weather-enhanced forecasting dataset |
-| `c2-km3-fcm2-20261127T010945776911Z` | 8,760 | Final cluster features keyed by weather state |
+| `c2-km3-fcm2-20261127T010945776911Z` | 8,760 | Original training-only cluster features for the M0–M5 comparison |
+| `c2-km4-fcm3-20261127T225324289026Z` | 8,760 | Training-only cluster features for the validation sensitivity analysis |
 
 The orbital archive contains 31,711 distinct NORAD catalog IDs.
 
@@ -395,39 +396,45 @@ Notebook 05 uses this dataset for all M0–M5 configurations and joins clusterin
 
 ### Final training-only clustering features (C2)
 
-The archived run is `c2-km3-fcm2-20261127T010945776911Z`. Notebook 04 fitted preprocessing, K-means
-(`K=3`), and fuzzy C-means (`K=2`) on 5,831 eligible training weather states. The export contains
-8,760 unique `weather_state_id` values, including one unassigned state with null cluster features.
-The forecast join retains all 16 training pairs linked to that state.
+Notebook 04 fits preprocessing, K-means, and fuzzy C-means on 5,831 eligible training weather
+states. Both exports contain 8,760 unique `weather_state_id` values, including one unassigned state
+with null cluster features. The forecast join retains all 16 training pairs linked to that state.
 
-| Artifact | Location in Adrien's JupyterLab environment |
-| --- | --- |
-| Cluster features and manifest | `/lab/results/weather-clustering/completed_intervals_v2/c2-km3-fcm2-20261127T010945776911Z/` |
-| Fitted preprocessing and clustering artifacts | `/lab/models/weather-clustering/completed_intervals_v2/c2-km3-fcm2-20261127T010945776911Z/` |
+| Configuration | K-means clusters | Fuzzy C-means clusters | Archived run ID |
+| --- | ---: | ---: | --- |
+| Original M0–M5 comparison | 3 | 2 | `c2-km3-fcm2-20261127T010945776911Z` |
+| Validation sensitivity analysis | 4 | 3 | `c2-km4-fcm3-20261127T225324289026Z` |
 
-The results directory contains `weather_clusters.parquet` and `manifest.json`. The manifest records
-the input weather-state fingerprint, feature schema, split coverage, and output checksums. It also
-identifies the fitted artifacts under the model directory.
+The sensitivity analysis uses the cluster counts from Dominic's full-year exploratory analysis,
+fitted here on the same training weather states as the original comparison. Notebook 05 compares the
+counts on validation. The November–December held-out results use the original counts.
+
+Each run stores `weather_clusters.parquet` and `manifest.json` under
+`/lab/results/weather-clustering/completed_intervals_v2/<run_id>/`. The manifest records the source
+weather-state fingerprint, feature schema, split coverage, and output checksums. It also identifies
+the fitted artifacts under `/lab/models/weather-clustering/completed_intervals_v2/<run_id>/`.
 
 ### Replay or regenerate the final comparison
 
-- **Replay the archived result.** In Adrien's JupyterLab environment, run [notebook
-  05](../Notebooks/05_xgboost_clustering_comparison.ipynb) with the archived
-  `forecast_weather_2025_v2` directory and the C2 results directory above. Notebook 05 verifies the
-  forecast manifest and monthly files, the cluster Parquet checksum, and the shared weather input
-  fingerprint before checking the join. Each contributor has a different `/lab/results` mount.
-  Access to the shared `/lab/datasets` mount alone is insufficient for this replay.
-- **Regenerate inputs.** The dependency order is [notebook
-  03](../Notebooks/03_xgboost_weather_comparison.ipynb) for the weather states and weather-enhanced
-  forecast pairs, [notebook 04](../Notebooks/04_weather_clustering_validation.ipynb) for the C2
-  export, and [notebook 05](../Notebooks/05_xgboost_clustering_comparison.ipynb) for evaluation.
-  Notebook 04 reads the weather-state artifact from the shared `/lab/datasets/environmental` mount
-  and checks its fingerprint against the forecast manifest. If notebook 03 generates a new
-  weather-state artifact under `/lab/results/forecasting`, make the verified version available at
-  the shared input location before running notebook 04. Regeneration creates new manifest metadata
-  and a new C2 run ID. Verify the regenerated artifacts, then review notebook 03's weather-state
-  checksum pin, the forecast-manifest checksum pins in notebooks 03 and 05, and the selected C2 run
-  ID in notebook 05. Update the pins to match the verified artifacts before evaluation.
+- **Replay the archived comparison.** Run [notebook
+  05](../Notebooks/05_xgboost_clustering_comparison.ipynb) in Adrien's JupyterLab environment with
+  `/lab/results/forecasting/forecast_weather_2025_v2/` and both C2 results directories listed above.
+  Notebook 05 verifies the forecast files and both clustering exports, then aligns their features by
+  weather state identifier. Replay reads the exported clustering features and manifests. Each
+  contributor has a separate `/lab/results` mount, so confirm access to these directories before
+  running the notebook.
+- **Regenerate missing inputs.** If the weather states or weather-enhanced forecast pairs are
+  missing, use the corresponding v2 sections of [notebook
+  03](../Notebooks/03_xgboost_weather_comparison.ipynb). Verify the published artifacts and ensure
+  the weather-state Parquet and manifest under `/lab/datasets/environmental/weather_states_2025_v2/`
+  match the forecast manifest. Keep existing archives available for replay.
+- **Regenerate the clustering exports.** With the verified v2 inputs, run [notebook
+  04](../Notebooks/04_weather_clustering_validation.ipynb) through export for each configuration you
+  need. Set `kmeans_k, fcm_k` to `3, 2` for the original comparison and `4, 3` for the sensitivity
+  analysis. Each export prints a new run ID. After verifying the outputs, update `run_id` and
+  `alternative_run_id` in notebook 05 as applicable. If you regenerated the v2 inputs, review the
+  weather-state checksum pin in notebook 03 and the forecast manifest checksum pins in notebooks 03
+  and 05 before evaluating the new runs.
 
 ## 4. Verify Dataset Access
 
