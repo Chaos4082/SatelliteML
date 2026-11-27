@@ -1,16 +1,17 @@
 # SatelliteML — 2025 Dataset Guide
 
 **For:** SatelliteML contributors  
-**Updated:** November 24, 2026  
-**Status:** Historical datasets and forecasting samples available; clustering integration underway
+**Updated:** November 27, 2026
+
+**Status:** Final M0–M5 forecasting comparison complete
 
 ## 1. Project Status
 
 SatelliteML investigates whether space-weather measurements improve predictions of future satellite
 mean motion, and whether environmental clustering adds useful predictive information.
 
-The project has completed historical data ingestion, orbital canonicalization, forecasting-pair
-construction, and the initial orbital-only and raw-weather XGBoost experiments.
+The project completed historical data ingestion, orbital canonicalization, forecast pairing, weather
+alignment, training-only clustering, and the final M0–M5 XGBoost comparison.
 
 | Dataset | Rows | Purpose |
 | --- | ---: | --- |
@@ -21,6 +22,8 @@ construction, and the initial orbital-only and raw-weather XGBoost experiments.
 | `forecast_weather_2025_v1` | 6,843,349 | Historical preceding-hour weather alignment |
 | `weather_states_2025_v2` | 8,760 | Corrected cadence-aware environmental states |
 | `forecast_weather_2025_v2` | 6,843,349 | Reference weather-enhanced forecasting dataset |
+| `c2-km3-fcm2-20261127T010945776911Z` | 8,760 | Original training-only cluster features for the M0–M5 comparison |
+| `c2-km4-fcm3-20261127T225324289026Z` | 8,760 | Training-only cluster features for the validation sensitivity analysis |
 
 The orbital archive contains 31,711 distinct NORAD catalog IDs.
 
@@ -32,9 +35,8 @@ The forecasting-pair dataset has undergone additional integrity and source-recor
 The revised weather-enhanced forecasting dataset preserves all original forecast pairs and removes
 the identified nominal environmental measurement-time violations.
 
-**Current development milestone:** Adapt K-Means and Fuzzy C-Means to the corrected environmental
-representation, then evaluate their incremental predictive value through the M0–M5 forecasting
-comparison.
+The final comparison joins the archived forecast and clustering artifacts described below. See [the
+final results](analysis-and-paper-planning-notes.md#final-comparison-with-frozen-models).
 
 The corrected environmental-state dataset is available from both contributors' JupyterLab
 environments.
@@ -389,10 +391,50 @@ All dataset integrity checks passed, including:
 
 Both initial publication and subsequent reuse verification succeeded.
 
-This dataset is the reference input for all subsequent weather-enhanced forecasting models.
-Clustering features will be joined using `weather_state_id`.
+Notebook 05 uses this dataset for all M0–M5 configurations and joins clustering features by
+`weather_state_id`.
 
-Dominic does not require access to the full forecasting dataset to conduct environmental clustering.
+### Final training-only clustering features (C2)
+
+Notebook 04 fits preprocessing, K-means, and fuzzy C-means on 5,831 eligible training weather
+states. Both exports contain 8,760 unique `weather_state_id` values, including one unassigned state
+with null cluster features. The forecast join retains all 16 training pairs linked to that state.
+
+| Configuration | K-means clusters | Fuzzy C-means clusters | Archived run ID |
+| --- | ---: | ---: | --- |
+| Original M0–M5 comparison | 3 | 2 | `c2-km3-fcm2-20261127T010945776911Z` |
+| Validation sensitivity analysis | 4 | 3 | `c2-km4-fcm3-20261127T225324289026Z` |
+
+The sensitivity analysis uses the cluster counts from Dominic's full-year exploratory analysis,
+fitted here on the same training weather states as the original comparison. Notebook 05 compares the
+counts on validation. The November–December held-out results use the original counts.
+
+Each run stores `weather_clusters.parquet` and `manifest.json` under
+`/lab/results/weather-clustering/completed_intervals_v2/<run_id>/`. The manifest records the source
+weather-state fingerprint, feature schema, split coverage, and output checksums. It also identifies
+the fitted artifacts under `/lab/models/weather-clustering/completed_intervals_v2/<run_id>/`.
+
+### Replay or regenerate the final comparison
+
+- **Replay the archived comparison.** Run [notebook
+  05](../Notebooks/05_xgboost_clustering_comparison.ipynb) in Adrien's JupyterLab environment with
+  `/lab/results/forecasting/forecast_weather_2025_v2/` and both C2 results directories listed above.
+  Notebook 05 verifies the forecast files and both clustering exports, then aligns their features by
+  weather state identifier. Replay reads the exported clustering features and manifests. Each
+  contributor has a separate `/lab/results` mount, so confirm access to these directories before
+  running the notebook.
+- **Regenerate missing inputs.** If the weather states or weather-enhanced forecast pairs are
+  missing, use the corresponding v2 sections of [notebook
+  03](../Notebooks/03_xgboost_weather_comparison.ipynb). Verify the published artifacts and ensure
+  the weather-state Parquet and manifest under `/lab/datasets/environmental/weather_states_2025_v2/`
+  match the forecast manifest. Keep existing archives available for replay.
+- **Regenerate the clustering exports.** With the verified v2 inputs, run [notebook
+  04](../Notebooks/04_weather_clustering_validation.ipynb) through export for each configuration you
+  need. Set `kmeans_k, fcm_k` to `3, 2` for the original comparison and `4, 3` for the sensitivity
+  analysis. Each export prints a new run ID. After verifying the outputs, update `run_id` and
+  `alternative_run_id` in notebook 05 as applicable. If you regenerated the v2 inputs, review the
+  weather-state checksum pin in notebook 03 and the forecast manifest checksum pins in notebooks 03
+  and 05 before evaluating the new runs.
 
 ## 4. Verify Dataset Access
 
@@ -573,7 +615,7 @@ The persistence baseline predicts that mean motion remains unchanged.
 
 These are **exploratory pilot results**, not independently evaluated final-model results.
 
-### Subsequent full-year experiments
+### Earlier full-year validation experiments
 
 The full-year orbital forecasting population has now been constructed and evaluated.
 
@@ -592,13 +634,10 @@ Subsequent controlled raw-weather experiments produced:
 Correcting environmental measurement timing reduced M1 validation MAE by 8.71% relative to the
 historical configuration.
 
-However, the corrected weather-enhanced model remains 4.70% worse than the orbital-only baseline.
-
-Environmental clustering will investigate whether alternative representations of the same
-environmental conditions provide useful additional predictive information.
-
-See the [Analysis and Paper Planning Notes](analysis-and-paper-planning-notes.md) and
-`Notebooks/03_xgboost_weather_comparison.ipynb` for the complete experimental context.
+In this validation comparison, the corrected raw-weather model had 4.70% higher MAE than the
+orbital-only baseline. See [notebook 03](../Notebooks/03_xgboost_weather_comparison.ipynb) for the
+historical comparison and [notebook 05](../Notebooks/05_xgboost_clustering_comparison.ipynb) for
+final M0–M5 test results.
 
 ## 8. Working with OMNI2 and TLE Together
 
