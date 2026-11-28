@@ -132,3 +132,10 @@ def fuzzy_scores(centers, memberships, distances, m, fpc):
         "Xie_Beni": xb,
         "Smallest_dominant_cluster_n": int(counts.min()),
     }
+
+
+def count_value(row: tuple | None) -> int:
+    """Read the single integer returned by a COUNT(*) query."""
+    if row is None or len(row) != 1 or not isinstance(row[0], int):
+        raise ValueError(f"Expected one integer count, received {row!r}")
+    return row[0]
