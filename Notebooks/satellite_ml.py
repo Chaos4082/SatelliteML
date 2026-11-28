@@ -105,7 +105,7 @@ def evaluate_splits(splits, models, columns):
     return pd.DataFrame(rows)
 
 
-def check_memberships(rows, *, rtol=0):
+def check_memberships(rows, *, rtol: float = 0.0) -> None:
     """Check assigned states only. Each row distributes unit mass across clusters."""
     values = np.asarray(rows)
     assert values.ndim == 2 and values.shape[1] >= 2
