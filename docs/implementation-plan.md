@@ -1,7 +1,7 @@
 # SatelliteML — Infrastructure and Implementation Plan
 
 **Status:** Working implementation plan  
-**Last updated:** November 11, 2026  
+**Last updated:** November 24, 2026  
 **Related document:** [Research Plan](research-plan.md)
 
 ## 1. Implementation Objective
@@ -213,6 +213,52 @@ This is the most important interface between the respective development workstre
 
 We should produce **several purpose-specific datasets**, rather than one giant all-purpose fused
 table.
+
+### Implemented dataset contracts — November 24, 2026
+
+The original conceptual contracts below describe the broader proposed architecture.
+
+For the current 2025 forecasting experiments, the following implemented contracts take precedence
+wherever they differ from the original proposed interfaces.
+
+| Dataset | Location within the applicable JupyterLab environment |
+| --- | --- |
+| Original OMNI2 | `/lab/datasets/environmental/omni2_2025_v1/` |
+| Corrected environmental states | `/lab/datasets/environmental/weather_states_2025_v2/` |
+| Original orbital forecasting pairs | `/lab/results/forecasting/forecast_pairs_2025_v1/` |
+| Historical weather-aligned forecast pairs | `/lab/results/forecasting/forecast_weather_2025_v1.parquet` |
+| Corrected weather-aligned forecast pairs | `/lab/results/forecasting/forecast_weather_2025_v2/` |
+
+The forecasting datasets reside in Adrien's personal results directory.
+
+The original OMNI2 and corrected environmental-state datasets are available from both contributors'
+shared read-only dataset mounts.
+
+The current forecasting-compatible clustering contract requires:
+
+- Input dataset: `weather_states_2025_v2`.
+- Primary integration key: `weather_state_id`.
+- Chronological partition: `split`.
+- Environmental-state timestamp: `state_time_utc`.
+- Eight explicitly selected environmental predictors.
+- Training-only fitted preprocessing and cluster centers.
+- Versioned K-Means assignments and full FCM membership vectors.
+- Preservation of all 8,760 environmental-state identities.
+- Explicit representation of missing cluster features.
+- Dataset and model artifact provenance.
+
+The clustering export must join to `forecast_weather_2025_v2` without removing or duplicating any of
+its 6,843,349 forecasting pairs.
+
+The original `weather_row_id` contract remains applicable to the historical environmental source and
+exploratory pilot, but is superseded by `weather_state_id` for the corrected forecasting
+representation.
+
+The detailed clustering integration requirements are maintained in the [Clustering Integration
+Review](clustering-integration-review.md).
+
+The complete implemented dataset inventory is maintained in the [2025 Dataset
+Guide](2025-datasets-guide.md).
 
 ### 6.1 Environmental Observations
 

@@ -91,36 +91,53 @@ Large datasets, local workspaces, and database credentials remain outside Git.
   dataset, and initial K-Means/FCM deliverables for the clustering workstream.
 - [GitHub Development Guide](docs/github-workflow.md) — First-time GitHub setup, SSH authentication,
   development branches, and pull requests for JupyterLab contributors.
+- [Clustering Integration Review](docs/clustering-integration-review.md) — Required methodological
+  changes and recommendations for integrating environmental clustering into forecasting.
+- [Analysis and Paper Planning Notes](docs/analysis-and-paper-planning-notes.md) — Experimental
+  findings, methodological decisions, research limitations, and remaining analyses.
 
 The research and implementation plans remain working documents subject to team review and revision.
 
 ## Status
 
-**2025 orbital and environmental data preparation complete; forecasting development underway.**
+**The controlled M0–M5 forecasting comparison is complete.** Orbital-only XGBoost had the lowest
+test MAE. K-means and fuzzy C-means features modestly improved the raw-weather model on the
+November–December 2025 test partition.
+
+See the [final comparison notebook](Notebooks/05_xgboost_clustering_comparison.ipynb) for the test
+results and sensitivity checks.
 
 Completed:
 
-- [x] Set up separate Docker Compose/JupyterLab environments for both contributors.
-- [x] Inspect the initial research database structure and data distributions.
+- [x] Establish contributor-specific JupyterLab environments.
 - [x] Export and independently validate the 2025 NASA OMNI2 dataset.
 - [x] Export and independently validate 20,779,601 historical TLE records.
-- [x] Investigate TLE data-quality exceptions, repeated epochs, and temporal coverage.
+- [x] Investigate TLE quality exceptions and temporal coverage.
 - [x] Generate canonical TLE v1 with 17,644,640 satellite/epoch observations.
-- [x] Establish an initial 24-hour target-matching and persistence pilot.
-- [x] Verify both 2025 TLE datasets are readable from the collaborator's JupyterLab container.
+- [x] Establish a reproducible 24-hour forecasting-pair dataset.
+- [x] Implement chronological training, validation, and test partitions.
+- [x] Train and evaluate the orbital-only XGBoost baseline.
+- [x] Audit environmental measurement timing and identify temporal look-ahead.
+- [x] Construct and validate cadence-aware environmental states.
+- [x] Integrate corrected environmental features with all 6,843,349 forecast pairs.
+- [x] Complete the controlled M0–M1 validation comparison.
+- [x] Publish the cadence-aware environmental dataset and verify access from both contributors'
+  JupyterLab environments.
+- [x] Adapt K-Means and Fuzzy C-Means to the corrected environmental representation.
+- [x] Finalize the clustering-feature export contract.
+- [x] Evaluate the M2–M5 forecasting configurations.
+- [x] Conduct the final controlled M0–M5 test comparison.
 
 Next steps:
 
-- [ ] Complete independent canonical dataset verification and regression tests.
-- [ ] Implement versioned forecasting samples and chronological splits.
-- [ ] Train and evaluate an orbital-only forecasting model.
-- [ ] Continue environmental K-Means and Fuzzy C-Means experiments.
-- [ ] Integrate raw and cluster-derived weather features into forecasting.
+- [ ] Complete independent canonical dataset verification.
+- [ ] Complete the supplementary experiment and final report.
 
 **Final report:** December 7, 2026.
 
-See the [2025 Dataset Guide](docs/2025-datasets-guide.md) for access instructions and the [TLE
-Dataset Audit](docs/tle-2025-audit.md) for detailed validation findings.
+See the [2025 Dataset Guide](docs/2025-datasets-guide.md) for dataset locations and the [Analysis
+and Paper Planning Notes](docs/analysis-and-paper-planning-notes.md) for experimental findings and
+methodological decisions.
 
 ## Related Project
 

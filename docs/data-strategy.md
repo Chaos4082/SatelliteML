@@ -150,13 +150,21 @@ initial clustering baseline.
 Clustering experiments will compare K-Means and Fuzzy C-Means using relevant cluster-validity
 measures, feature distributions, interpretability, and stability analysis.
 
-XGBoost will predict mean motion from a later, distinct TLE orbital epoch. Publication and
-operational availability timestamps are unknown, so this constitutes retrospective epoch-aligned
-forecasting. A persistence baseline and an orbital-only model will be compared against models
-incorporating raw weather, K-Means assignments, and Fuzzy C-Means memberships.
+XGBoost predicts the change in satellite mean motion between an eligible input TLE and a later,
+distinct target TLE approximately 24 hours afterward.
 
-The denoising autoencoder will require a suitable reconstruction or downstream evaluation objective
-and remains supplementary to the primary model comparisons.
+The primary forecasting population contains 6,843,349 input/target pairs.
+
+Publication and operational availability timestamps remain unknown, so the experiments constitute
+retrospective epoch-aligned forecasting.
+
+A persistence baseline and an orbital-only model are compared against models incorporating raw
+weather, K-Means assignments, and Fuzzy C-Means memberships.
+
+All subsequent environmental forecasting configurations use the corrected `completed_intervals_v2`
+environmental alignment policy and a common forecasting population. The denoising autoencoder will
+require a suitable reconstruction or downstream evaluation objective and remains supplementary to
+the primary model comparisons.
 
 Feature selection, scaling, imputation, sampling, and validation procedures should be documented for
 reproducibility. Preprocessing and clustering models must be fitted using training-period data only,
@@ -164,12 +172,33 @@ with chronological separation of training, validation, and test observations.
 
 ## Current Recommendation
 
-Preserve the existing fusion pipeline and its historical data. Use independent environmental
-clustering and an orbital-only forecasting baseline, then evaluate whether raw weather and
-cluster-derived features provide useful additional predictive information.
+Preserve the existing fusion pipeline, original OMNI2 dataset, and historical orbital archives.
 
-**Open question:** Does the existing fusion strategy improve ML performance for the chosen research
-tasks, or introduce sampling biases that require alternative preprocessing?
+For the primary forecasting experiments, use the independently constructed orbital forecasting
+population and the corrected cadence-aware environmental representation.
 
-*The initial 2025 OMNI2 dataset has been validated. Broader database distributions, temporal
-alignment, and fusion behavior still require empirical evaluation.*
+The reference environmental-state dataset is `weather_states_2025_v2`.
+
+This representation addresses nominal timing inconsistencies caused by combining hourly,
+three-hourly, and daily environmental measurements in a single hourly source record.
+
+Both contributors have verified access to the corrected environmental dataset.
+
+The controlled raw-weather comparison has been completed. Correcting environmental alignment
+improved the weather-enhanced model relative to its historical configuration, but the orbital-only
+baseline remains superior on validation MAE.
+
+The next experiment will investigate whether K-Means and Fuzzy C-Means representations provide
+useful additional predictive information.
+
+Clustering should be performed on unique environmental states, with training-only fitting and frozen
+transformations for subsequent chronological partitions.
+
+The original fused dataset remains available for supplementary investigations but is not the
+reference input for the primary M0–M5 forecasting comparison.
+
+See the [2025 Dataset Guide](2025-datasets-guide.md) for implemented dataset locations and the
+[Clustering Integration Review](clustering-integration-review.md) for the next integration stage.
+
+**Open question:** Can environmental clustering provide incremental predictive value beyond the
+established orbital-only and raw-weather forecasting configurations?

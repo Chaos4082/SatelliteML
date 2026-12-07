@@ -3,7 +3,7 @@
 
 **Contributor:** Dominic Mohrhardt  
 **Workstream:** Environmental clustering (K-Means and Fuzzy C-Means)  
-**Status:** Initial pilot
+**Status:** Initial exploratory pilot complete; forecasting-compatible clustering underway
 
 ## 1. Research Objective
 
@@ -12,10 +12,14 @@ mean motion and whether clustering environmental conditions adds predictive info
 
 This workstream focuses on identifying environmental regimes using K-Means and Fuzzy C-Means (FCM).
 
-The initial clustering dataset contains NASA OMNI2 observations, independent of satellite orbital
-records.
+The initial exploratory clustering experiment used the original 2025 NASA OMNI2 observations.
 
-See [Research Plan](research-plan.md) for the wider experiment.
+Subsequent forecasting-compatible clustering will use the corrected cadence-aware environmental
+states, independently of satellite orbital records.
+
+See the [Research Plan](research-plan.md) for the wider experiment and the [Clustering Integration
+Review](clustering-integration-review.md) for the current methodological requirements and
+integration contract.
 
 ## 2. Accessing the Environment
 
@@ -92,27 +96,46 @@ examples, quality limitations, and research ideas.
 JupyterLab environment. See the [2025 Dataset Guide](2025-datasets-guide.md) for their locations and
 examples.
 
-## 3. Initial Dataset
+## 3. Environmental Datasets
+
+Two environmental representations are available.
+
+### Original OMNI2 dataset
 
 **Dataset:** `omni2_2025_v1`
-
-**Parquet file:**
 
 ```text
 /lab/datasets/environmental/omni2_2025_v1/observations.parquet
 ```
 
+- 8,760 hourly observations.
+- 8,687 complete observations.
+- Appropriate for reproducing the original exploratory clustering notebook.
+- Not the reference representation for forecasting-compatible clustering.
+
+### Corrected environmental-state dataset
+
+**Dataset:** `weather_states_2025_v2`
+
+```text
+/lab/datasets/environmental/weather_states_2025_v2/observations.parquet
+```
+
 **Manifest:**
 
 ```text
-/lab/datasets/environmental/omni2_2025_v1/manifest.json
+/lab/datasets/environmental/weather_states_2025_v2/manifest.json
 ```
 
-**Source:** NASA hourly OMNI2, calendar year 2025.
+- 8,760 cadence-aware environmental states.
+- 8,663 complete states.
+- 96 partially missing states.
+- One entirely missing state.
+- Reference environmental representation for subsequent forecasting experiments.
 
-**Validated observations:** 8,760 hourly rows.
+**Access verified:** November 24, 2026, from both contributors' JupyterLab environments.
 
-**Complete observations:** 8,687 with all eight selected weather measurements present.
+The dataset is mounted read-only. No additional source-data preparation is necessary.
 
 ### Environmental features
 
@@ -127,152 +150,147 @@ examples.
 | `ap` | Planetary geomagnetic index | Index units |
 | `f107_sfu` | Solar radio flux | Solar flux units |
 
-Other columns include:
+The revised dataset also includes:
 
-- `weather_row_id`: Unique, stable source-row identity.
-- `time_utc`: Hourly observation timestamp.
-- `source`: Source identifier.
-- `available_at_utc`: Unknown for these retrospective records.
-- `missing_feature_count`: Number of missing selected features.
+- `weather_state_id`: Unique environmental-state identity.
+- `state_time_utc`: UTC hour boundary represented by the state.
+- `split`: Chronological partition.
+- `missing_feature_count`: Number of missing environmental predictors.
+- Measurement interval and source-row provenance fields.
+
+Only the eight environmental predictors should participate in clustering.
 
 ### Important caveats
 
 - Missing measurements are represented as nulls, not zero.
-- Kp and ap are three-hour indices; F10.7 is a daily measurement.
-- Repeated index values do not represent independent measurements.
-- The data is retrospective. Observation time alone does not establish when a final historical
-  measurement was available.
-- The 2025 OMNI2 dataset overlaps the 2025 historical TLE archive, enabling retrospective
-  orbital-weather analysis. The definitive time-aligned forecasting samples have not yet been
-  generated.
+- Repeated geomagnetic or solar flux values are not independent measurements.
+- Environmental states use completed nominal measurement intervals.
+- Archived measurement timestamps do not establish historical operational availability.
+- Clustering results are model-generated environmental representations, not physical ground-truth
+  labels.
 
-## 4. First Notebook: Verify Data Access
+## 4. Verify Dataset Access
 
-Create a notebook in `/lab/workspaces`.
+Use the dataset-verification code in Section 3 of the [Clustering Integration
+Review](clustering-integration-review.md).
 
-Run:
+The expected chronological partition counts are:
 
-```python
-from pathlib import Path
-import pandas as pd
+| Partition | Dates (UTC) | States |
+| --- | --- | ---: |
+| Training | January 1 – August 31, 2025 | 5,832 |
+| Validation | September 1 – October 31, 2025 | 1,464 |
+| Test | November 1 – December 31, 2025 | 1,464 |
 
-dataset = Path(
-    "/lab/datasets/environmental/omni2_2025_v1"
-)
+The expected Parquet SHA-256 fingerprint is:
 
-df = pd.read_parquet(dataset / "observations.parquet")
-
-print("Rows:", len(df))
-print("Date range:", df["time_utc"].min(), df["time_utc"].max())
-print(df.isna().sum())
-
-assert len(df) == 8760
-
-df.head()
+```text
+897453ac75f2cc7aa8f96bbb46418a951477019d6d8bdc47fcfa0f9e841b22ae
 ```
 
-If this succeeds, the environment and dataset access are working.
+These partitions are established for the primary forecasting experiments and are no longer
+provisional.
 
-## 5. Initial Clustering Method
+## 5. Revised Clustering Method
 
-Use these eight features as the starting feature set.
+Preserve `UnsupervisedClusteringWeather.ipynb` as the original exploratory experiment.
 
-Begin with exploratory analysis:
+Create a separate notebook for forecasting-compatible clustering.
 
-1. Inspect missing-value distributions and basic statistics.
-2. Plot the feature distributions and correlations.
-3. Identify strongly correlated variables.
-4. Examine extreme geomagnetic conditions.
-5. Propose appropriate missing-value handling and scaling.
+Suggested filename:
 
-For the initial pilot, use chronological partitions:
+```text
+Notebooks/weather_clustering_v2.ipynb
+```
 
-| Partition | Dates (UTC) |
-| --- | --- |
-| Training | January 1 – August 31, 2025 |
-| Validation | September 1 – October 31, 2025 |
-| Test | November 1 – December 31, 2025 |
+The primary requirements are:
 
-These dates are provisional and must be reviewed before the final forecasting experiments.
+1. Load and verify `weather_states_2025_v2`.
+2. Explicitly select the eight environmental predictors.
+3. Fit preprocessing exclusively on eligible training states.
+4. Use consistent preprocessing for K-Means and Fuzzy C-Means.
+5. Evaluate candidate cluster counts using training and validation observations.
+6. Select and document the clustering configurations.
+7. Generate held-out assignments and memberships without refitting.
+8. Publish versioned clustering outputs and fitted model artifacts.
 
-Fit imputation and scaling using training data only. Apply the fitted transformations to validation
-and test data.
+Training-fitted median imputation followed by RobustScaler is the recommended starting preprocessing
+configuration.
 
-### K-Means
+Under this policy, partially missing states remain eligible, while the entirely missing state
+remains unassigned.
 
-- Start with several cluster counts, such as 2–6.
-- Fit on training observations only.
-- Record initialization, random seed, and preprocessing.
-- Evaluate cluster distributions, silhouette scores where appropriate, stability, and physical
-  interpretability.
-- Predict validation and test cluster assignments using the training-fitted model.
+The original clustering metrics and visualization methods can largely be retained.
 
-### Fuzzy C-Means
+The complete methodological requirements, recommended configuration parameters, and acceptance
+criteria are maintained in the [Clustering Integration Review](clustering-integration-review.md).
 
-- Use the same preprocessed observations as K-Means.
-- Initially evaluate the same candidate cluster counts.
-- Record fuzziness parameter `m`, initialization, convergence tolerance, maximum iterations, and
-  random seed.
-- Preserve membership coefficients, not only hard assignments.
-- Use the fitted cluster centers to predict memberships for validation and test observations.
-
-Do not use the final test partition to select cluster count, features, preprocessing, or
-hyperparameters.
+Do not use additional test-period information to select features, preprocessing, cluster counts,
+initializations, or hyperparameters.
 
 ## 6. Required Clustering Output
 
-Cluster-derived features must remain separate from the original environmental dataset.
-
-A proposed output file is:
+The proposed primary export location is:
 
 ```text
-/lab/results/weather-clustering/pilot_v1/weather_clusters.parquet
+/lab/results/weather-clustering/completed_intervals_v2/
+├── weather_clusters.parquet
+└── manifest.json
 ```
 
-Include the following columns:
+Fitted artifacts should be stored separately:
+
+```text
+/lab/models/weather-clustering/completed_intervals_v2/
+├── preprocessor.joblib
+├── kmeans.joblib
+└── fcm_centers.npy
+```
+
+The clustering feature dataset must retain all 8,760 environmental-state identities.
+
+Required fields:
 
 | Field | Meaning |
 | --- | --- |
-| `weather_row_id` | ID from the source Parquet dataset |
-| `time_utc` | Original observation timestamp |
-| `environment_dataset_version` | `omni2_2025_v1` |
-| `clustering_run_id` | Identifier for the fitted experiment |
-| `split` | `train`, `validation`, or `test` |
-| `kmeans_cluster` | Integer hard-cluster identifier |
-| `fcm_membership_0` ... | Fuzzy membership coefficients |
+| `weather_state_id` | Unique derived environmental-state identity |
+| `state_time_utc` | State timestamp |
+| `split` | Chronological partition |
+| `environment_dataset_version` | `weather_states_2025_v2` |
+| `clustering_run_id` | Experiment identifier |
+| `kmeans_cluster` | Nullable categorical cluster identifier |
+| `fcm_membership_0` ... | Full FCM membership vector |
 
-The number of FCM membership columns must equal the fitted number of clusters.
+The number of membership columns must match the selected FCM cluster count.
 
-Requirements:
+Missing assignments must remain explicitly represented.
 
-- Preserve source identifiers and timestamps.
-- Ensure each exported observation has a unique `weather_row_id`.
-- Use integer cluster IDs as categorical labels.
-- Ensure FCM membership coefficients lie between 0 and 1.
-- Ensure memberships sum to approximately 1 per observation.
-- Document excluded rows, if any.
-- Record the exact preprocessing and fitted model versions.
-- Do not refit clustering on validation or test observations.
+The forecasting integration key is `weather_state_id`, not the original OMNI2 `weather_row_id`.
 
-Cluster IDs are arbitrary. Cluster 0 in one fitted model does not necessarily correspond to cluster
-0 in another.
+The complete output contract and manifest requirements are maintained in the [Clustering Integration
+Review](clustering-integration-review.md).
 
-## 7. Initial Deliverables
+## 7. Revised Deliverables and Handoff
 
-The first clustering handoff should include:
+The revised clustering handoff should include:
 
-- A notebook covering exploration and preprocessing.
-- A K-Means clustering experiment.
-- A Fuzzy C-Means clustering experiment.
+- A committed notebook containing reproducible training-only preprocessing and clustering.
+- Evidence supporting the selected cluster counts.
 - Cluster-size and feature-distribution summaries.
-- Evidence supporting the candidate cluster count.
-- The selected fitted preprocessing and clustering artifacts.
-- A versioned Parquet output containing cluster assignments and FCM memberships.
-- A manifest recording dataset version, temporal splits, feature selection, hyperparameters, random
-  seeds, and validation results.
+- Documented convergence and initialization settings.
+- Saved fitted preprocessing and clustering artifacts.
+- A versioned Parquet dataset containing assignments and membership coefficients.
+- A manifest identifying the input dataset, model configuration, and generated artifacts.
 
-The full forecasting integration will occur later, after suitable orbital prediction samples and
-overlapping weather observations are prepared.
+Keep generated data and model artifacts outside GitHub.
+
+When the experiment is complete, notify Adrien of the selected run identifier and output locations.
+
+The current Docker mount configuration allows Adrien to access Dominic's experimental outputs
+through `/lab/results/dominic` and `/lab/models/dominic`, subject to filesystem permissions.
+
+The forecasting workstream will independently verify the generated artifacts before incorporating
+them into the M0–M5 comparison.
 
 ## 8. Coordination
 
